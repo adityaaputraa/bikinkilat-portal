@@ -22,6 +22,13 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { Footer } from '@/components/Footer';
 import { BrandLogo } from '@/components/BrandLogo';
 
+// Render dinamis per permintaan (bukan prerender statis): halaman memakai
+// useSearchParams (?plan= / ?payment=), sehingga tanpa ini Next hanya
+// mengirim fallback Suspense ("Memuat…") dan kartu harga baru muncul
+// setelah hydration. Dengan force-dynamic, kartu harga ter-render di HTML
+// awal dan terlihat tamu maupun mesin pencari.
+export const dynamic = 'force-dynamic';
+
 type PlanId = 'free' | 'pass' | 'pro';
 type ProviderId = 'qrispy' | 'midtrans';
 
