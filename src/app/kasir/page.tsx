@@ -448,34 +448,10 @@ function KasirContent() {
           </p>
         </div>
 
-        {isLoading ? (
-          <div className="text-center py-16 text-sm text-slate-500 dark:text-slate-400">
-            Memuat…
-          </div>
-        ) : !user ? (
-          /* Belum login */
-          <div className="max-w-md mx-auto text-center space-y-6 py-8">
-            <div className="w-16 h-16 rounded-3xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto shadow-sm">
-              <Lock className="w-8 h-8" />
-            </div>
-            <div>
-              <h2 className="text-xl font-black tracking-tight">Masuk untuk berlangganan</h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                Anda perlu masuk ke akun BikinKilat untuk memilih paket dan melakukan pembayaran.
-              </p>
-            </div>
-            <Link
-              href="/auth?returnUrl=/kasir"
-              className="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2"
-            >
-              <span>Masuk Akun Sekarang</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        ) : (
-          <>
-            {/* Status pembayaran dari return URL */}
-            {returnRef && (
+        {/* Kartu paket selalu terlihat (termasuk tamu & saat sesi dimuat);
+            hanya pembayaran & riwayat yang butuh login. */}
+        <>
+          {user && returnRef && (
               <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm">
                 <h2 className="text-base font-bold flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -569,6 +545,34 @@ function KasirContent() {
               </div>
             </section>
 
+            {isLoading ? (
+              <div className="text-center py-10 text-sm text-slate-500 dark:text-slate-400">
+                Memuat…
+              </div>
+            ) : !user ? (
+              /* Belum login: harga terlihat di atas; masuk untuk membayar */
+              <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm">
+                <div className="max-w-md mx-auto text-center space-y-4 py-2">
+                  <div className="w-14 h-14 rounded-3xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto shadow-sm">
+                    <Lock className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-black tracking-tight">Masuk untuk berlangganan</h2>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                      Anda perlu masuk ke akun BikinKilat untuk memilih paket dan melakukan pembayaran.
+                    </p>
+                  </div>
+                  <Link
+                    href="/auth?returnUrl=/kasir"
+                    className="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2"
+                  >
+                    <span>Masuk Akun Sekarang</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </section>
+            ) : (
+              <>
             {/* Pembayaran */}
             <section
               ref={paymentSectionRef}
@@ -797,8 +801,9 @@ function KasirContent() {
                 </ul>
               )}
             </section>
+              </>
+            )}
           </>
-        )}
       </main>
 
       <Footer />

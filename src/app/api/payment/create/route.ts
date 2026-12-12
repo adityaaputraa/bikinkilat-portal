@@ -69,9 +69,11 @@ export async function POST(request: Request) {
       );
     }
 
+    // Gateway memakai snake_case (plan_id); portal menerima camelCase (planId)
+    // dari kasir. Nominal TIDAK PERNAH diterima dari body.
     const { status, data } = await gatewayFetch('/api/payment/create', accessToken, {
       method: 'POST',
-      body: JSON.stringify({ planId, provider }),
+      body: JSON.stringify({ plan_id: planId, provider }),
     });
 
     // Kembalikan JSON gateway dengan status code gateway apa adanya
