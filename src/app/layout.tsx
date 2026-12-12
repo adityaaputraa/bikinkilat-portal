@@ -80,7 +80,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'BikinKilat.web.id - Solusi Otomasi Dokumen & Presentasi Kilat Indonesia',
     description:
-      'Akses 9 layanan otomasi cerdas dokumen & presentasi berstandar nasional. Ekspor file asli .pptx, .docx, .xlsx dalam sub-2 detik dengan alokasi 20 kuota dokumen gratis harian.',
+      'Akses 9 layanan otomasi cerdas dokumen & presentasi berstandar nasional. Ekspor file asli .pptx, .docx, .xlsx dalam sub-2 detik dengan 5 kuota gratis setiap hari. Paket berbayar tersedia untuk kuota lebih besar.',
     url: 'https://bikinkilat.web.id',
     siteName: 'BikinKilat.web.id',
     locale: 'id_ID',
@@ -99,7 +99,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'BikinKilat.web.id - Solusi Otomasi Dokumen & Presentasi Kilat Indonesia',
     description:
-      'Akses 9 layanan otomasi cerdas dokumen & presentasi berstandar nasional. Ekspor file asli .pptx, .docx, .xlsx dalam sub-2 detik dengan alokasi 20 kuota dokumen gratis harian.',
+      'Akses 9 layanan otomasi cerdas dokumen & presentasi berstandar nasional. Ekspor file asli .pptx, .docx, .xlsx dalam sub-2 detik dengan 5 kuota gratis setiap hari. Paket berbayar tersedia untuk kuota lebih besar.',
     creator: '@bikinkilat',
     images: ['https://bikinkilat.web.id/og-image.png'],
   },
@@ -230,7 +230,7 @@ export default function RootLayout({
             name: 'Apakah kuota dokumen harian bisa dipakai di semua layanan subdomain?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Ya, sistem BikinKilat menggunakan satu akun terpadu. Alokasi 20 kuota dokumen gratis otomatis tersinkronisasi langsung ke seluruh 9 subdomain layanan tanpa perlu registrasi ulang.',
+              text: 'Ya, sistem BikinKilat menggunakan satu akun terpadu. Alokasi 5 kuota gratis setiap hari otomatis tersinkronisasi langsung ke seluruh 9 subdomain layanan tanpa perlu registrasi ulang.',
             },
           },
           {
@@ -238,7 +238,7 @@ export default function RootLayout({
             name: 'Berapa kuota yang saya dapatkan setiap hari?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Setiap pengguna yang masuk ke akun resmi BikinKilat otomatis mendapatkan 20 kuota gratis harian yang terisi ulang penuh setiap pukul 00:00 WIB.',
+              text: 'Setiap pengguna yang masuk ke akun resmi BikinKilat otomatis mendapatkan 5 kuota gratis setiap hari yang terisi ulang penuh setiap pukul 00:00 WIB. Pengguna baru juga mendapat uji coba Kilat Pass 7 hari.',
             },
           },
           {
@@ -246,7 +246,7 @@ export default function RootLayout({
             name: 'Berapa biaya layanan untuk menggunakan BikinKilat?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Seluruh 9 layanan dokumen BikinKilat disediakan 100% tanpa biaya layanan (Rp 0). Tidak ada pungutan biaya, biaya berlangganan, atau penjualan paket berbayar.',
+              text: 'Paket Gratis memberi 5 kuota setiap hari tanpa batas waktu. Kilat Pass (Rp 19.000/bulan) memberi 600 kuota/bulan tanpa watermark, dan Kilat Pro (Rp 49.000/bulan) memberi kuota tanpa batas dengan fair-use 2.000 kuota/bulan.',
             },
           },
         ],

@@ -46,8 +46,8 @@ export const TERMS_OF_SERVICE = {
       title: "3. Akun Pengguna & Kebijakan Akses",
       content: [
         "Pengguna dapat mendaftar dan masuk ke Platform menggunakan akun Google (Google OAuth) melalui sistem akun terenkripsi BikinKilat.",
-        "Satu akun pengguna memiliki alokasi 20 Kuota Harian yang tersinkronisasi secara otomatis di seluruh subdomain ekosistem BikinKilat.web.id.",
-        "Untuk mencegah serangan bot otomatis dan pemborosan sumber daya peladen, pengunjung tamu (belum masuk akun) memiliki saldo 0 kuota dan diarahkan untuk masuk menggunakan akun resmi guna mengaktifkan 20 kuota harian gratis.",
+        "Satu akun pengguna memiliki alokasi 5 Kuota Gratis Harian yang tersinkronisasi secara otomatis di seluruh subdomain ekosistem BikinKilat.web.id.",
+        "Untuk mencegah serangan bot otomatis dan pemborosan sumber daya peladen, pengunjung tamu (belum masuk akun) memiliki saldo 0 kuota dan diarahkan untuk masuk menggunakan akun resmi guna mengaktifkan 5 kuota gratis harian.",
         "Pengguna bertanggung jawab penuh untuk menjaga keamanan akun masing-masing. Segala aktivitas yang terjadi melalui akun Pengguna dianggap sah dilakukan oleh Pengguna yang bersangkutan.",
       ],
     },
@@ -55,9 +55,9 @@ export const TERMS_OF_SERVICE = {
       id: "kuota-fairuse",
       title: "4. Alokasi Akses Harian & Kebijakan Pemanfaatan Wajar (Fair-Use Policy)",
       content: [
-        "Ekosistem BikinKilat.web.id diselenggarakan 100% bebas biaya layanan (Rp 0) tanpa biaya berlangganan, tagihan tersembunyi, atau penjualan token berbayar.",
-        "Setiap pengguna yang masuk ke akun resmi otomatis menerima 20 kuota dokumen gratis setiap hari.",
-        "Alokasi kuota harian otomatis terisi penuh kembali menjadi 20 kuota setiap pukul 00:00 WIB (Tengah Malam) melalui pemeliharaan terjadwal sistem cloud.",
+        "Ekosistem BikinKilat.web.id menyediakan Paket Gratis (5 kuota setiap hari) serta paket berbayar Kilat Pass dan Kilat Pro. Tidak ada tagihan tersembunyi; harga paket tercantum jelas di halaman Kasir.",
+        "Setiap pengguna yang masuk ke akun resmi otomatis menerima 5 kuota dokumen gratis setiap hari.",
+        "Alokasi kuota harian otomatis terisi penuh kembali menjadi 5 kuota setiap pukul 00:00 WIB (Tengah Malam) melalui pemeliharaan terjadwal sistem cloud.",
         "Pengguna dilarang keras menggunakan script otomatisasi, scraper, atau bot crawling massal yang dapat membebani kapasitas peladen bersama.",
       ],
     },
@@ -134,7 +134,7 @@ export const PRIVACY_POLICY = {
       title: "2. Klasifikasi Data Pribadi yang Kami Kelola",
       content: [
         "Data Identitas Akun: Saat Anda masuk menggunakan Google OAuth atau Email terdaftar, kami hanya menerima informasi profil publik dasar: Nama Lengkap, Alamat Email, dan tautan Foto Profil untuk keperluan identifikasi akun dan sinkronisasi kuota.",
-        "Data Keuangan & Pembayaran: Layanan ini disediakan 100% bebas biaya (Rp 0), sehingga kami TIDAK PERNAH meminta, mengumpulkan, atau menyimpan nomor rekening bank, kartu kredit/debit, atau data perbankan apa pun.",
+        "Data Keuangan & Pembayaran: Pembayaran langganan diproses oleh penyedia pembayaran resmi (QRIS/Midtrans) melalui halaman Kasir. BikinKilat TIDAK PERNAH meminta, mengumpulkan, atau menyimpan nomor rekening bank, kartu kredit/debit, atau data perbankan apa pun — data pembayaran hanya diproses oleh penyedia pembayaran tersebut.",
         "Data Konten Input Generator: Teks topik, rincian judul, naskah makalah, angka estimasi, atau dokumen referensi yang Anda masukkan untuk kebutuhan penyusunan berkas.",
         "Data Teknis & Jejak Log: Cookie sesi terenkripsi untuk menjaga keamanan otentikasi login.",
       ],
@@ -186,15 +186,15 @@ export const PRIVACY_POLICY = {
 };
 
 export const REFUND_POLICY = {
-  title: "Kebijakan Akses Bebas Biaya & Keandalan Layanan",
+  title: "Kebijakan Pengembalian Dana & Keandalan Layanan",
   lastUpdated: LEGAL_COMPANY_INFO.updatedDate,
   sections: [
     {
       id: "prinsip-dasar",
-      title: "1. Layanan Publik 100% Bebas Biaya (Rp 0)",
+      title: "1. Layanan & Paket Berbayar",
       content: [
-        "Seluruh layanan di ekosistem BikinKilat.web.id diselenggarakan sebagai fasilitas publik digital terbuka tanpa dipungut biaya apa pun dari pengguna.",
-        "Mengingat tidak ada transaksi komersial, pembelian token, atau pungutan finansial, ketentuan pengembalian dana (refund) perbankan komersial tidak berlaku pada platform ini.",
+        "Ekosistem BikinKilat.web.id menyediakan Paket Gratis (5 kuota setiap hari) serta paket berbayar Kilat Pass dan Kilat Pro. Harga paket tercantum jelas di halaman Kasir.",
+        "Pembayaran yang sudah dikonfirmasi dan paketnya sudah aktif tidak dapat dikembalikan. Bila paket tidak aktif karena kesalahan sistem, hubungi dukungan melalui email — setiap laporan diperiksa satu per satu dan ditindaklanjuti.",
       ],
     },
     {

@@ -515,7 +515,7 @@ function AuthFormContent() {
           <div className="text-xs leading-snug">
             <span className="font-bold text-amber-950 dark:text-amber-200 block">Bonus Pengguna Baru</span>
             <span className="text-amber-800 dark:text-amber-300">
-              Dapatkan langsung <strong>20 Kuota Harian</strong> saat pertama kali masuk akun!
+              Dapatkan <strong>5 kuota gratis setiap hari</strong> + uji coba Kilat Pass 7 hari saat pertama kali masuk akun!
             </span>
           </div>
         </div>

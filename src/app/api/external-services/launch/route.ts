@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
 
     if (tokenCost > 0 && currentTokens < tokenCost) {
       return NextResponse.json({
-        error: `Alokasi kuota harian tidak mencukupi untuk membuka layanan ini (${tokenCost} Kuota, sisa: ${currentTokens} Kuota). Alokasi 20 kuota dokumen otomatis diperbarui setiap malam pukul 00:00 WIB.`,
+        error: `Alokasi kuota harian tidak mencukupi untuk membuka layanan ini (${tokenCost} Kuota, sisa: ${currentTokens} Kuota). Alokasi 5 kuota gratis otomatis diperbarui setiap malam pukul 00:00 WIB.`,
         requiredTokens: tokenCost,
         currentTokens,
       }, { status: 429 });

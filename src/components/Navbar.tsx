@@ -58,10 +58,10 @@ export function Navbar({ tokens: propTokens, onOpenCashier }: NavbarProps) {
 
   const handleOpenCashier = () => {
     if (!user) {
-      window.location.href = '/auth?returnUrl=/kapasitas';
+      window.location.href = '/auth?returnUrl=/kasir';
       return;
     }
-    window.location.href = '/kapasitas';
+    window.location.href = '/kasir';
   };
 
   const displayName = profile?.name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Pengguna';
@@ -114,7 +114,7 @@ export function Navbar({ tokens: propTokens, onOpenCashier }: NavbarProps) {
           <Link
             href={user ? "/kapasitas" : "/auth?returnUrl=/kapasitas"}
             className="hidden sm:flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3 py-1.5 bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-full text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold shadow-xs hover:border-indigo-300 dark:hover:border-indigo-700 active:scale-95 transition-all duration-200 whitespace-nowrap"
-            title={user ? "Kuota Harian Anda (Otomatis Reset Tiap 00:00 WIB)" : "Masuk Akun untuk Mengaktifkan 20 Kuota Harian"}
+            title={user ? "Kuota Harian Anda (Otomatis Reset Tiap 00:00 WIB)" : "Masuk Akun untuk Mengaktifkan 5 Kuota Harian"}
           >
             <Coins className="w-3.5 h-3.5 text-amber-500 fill-amber-500 hover:rotate-12 transition-transform" />
             <span>{user ? `${activeTokens} Kuota` : '0 Kuota'}</span>
@@ -127,7 +127,7 @@ export function Navbar({ tokens: propTokens, onOpenCashier }: NavbarProps) {
           >
             <div className="absolute inset-0 -translate-x-full animate-shimmer-sweep bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>{user ? "20 Kuota/Hari" : "Klaim Kuota"}</span>
+            <span>{user ? "Lihat Paket" : "Klaim Kuota"}</span>
           </button>
 
           {/* Notification Center: visible on all viewports */}
@@ -315,7 +315,7 @@ export function Navbar({ tokens: propTokens, onOpenCashier }: NavbarProps) {
                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
               </svg>
-              <span>Masuk dengan Google (20 Kuota Harian)</span>
+              <span>Masuk dengan Google (5 Kuota Harian)</span>
             </Link>
           )}
 
@@ -383,7 +383,7 @@ export function Navbar({ tokens: propTokens, onOpenCashier }: NavbarProps) {
               className="w-full flex items-center justify-center gap-2 py-3 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-xl text-sm font-bold shadow-xs transition"
             >
               <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>{user ? "Panduan Kuota Harian (20/20)" : "Masuk Akun (20 Kuota Harian)"}</span>
+              <span>{user ? "Lihat Paket & Kuota" : "Masuk Akun (5 Kuota Harian)"}</span>
             </button>
           </div>
         </div>

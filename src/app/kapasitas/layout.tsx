@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Panduan Kapasitas & Kuota Layanan Publik',
   description:
-    'Pusat panduan kapasitas dokumen dan pemanfaatan wajar (fair-use) 20 kuota harian gratis tanpa biaya layanan di seluruh 9 layanan publik BikinKilat.web.id.',
+    'Pusat panduan kapasitas dokumen dan pemanfaatan wajar (fair-use) 5 kuota gratis setiap hari di seluruh 9 layanan publik BikinKilat.web.id.',
   keywords: [
     'panduan kapasitas bikinkilat',
     'kuota harian gratis bikinkilat',
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Panduan Kapasitas & Kuota Layanan Publik | BikinKilat.web.id',
     description:
-      'Pusat panduan kapasitas dokumen dan pemanfaatan wajar (fair-use) 20 kuota harian gratis tanpa biaya di seluruh 9 layanan publik BikinKilat.web.id.',
+      'Pusat panduan kapasitas dokumen dan pemanfaatan wajar (fair-use) 5 kuota gratis setiap hari di seluruh 9 layanan publik BikinKilat.web.id.',
     url: 'https://bikinkilat.web.id/kapasitas',
     siteName: 'BikinKilat.web.id',
     locale: 'id_ID',
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Panduan Kapasitas & Kuota Layanan Publik | BikinKilat.web.id',
     description:
-      'Pusat panduan kapasitas dokumen dan pemanfaatan wajar (fair-use) 20 kuota harian gratis tanpa biaya di seluruh 9 layanan publik BikinKilat.web.id.',
+      'Pusat panduan kapasitas dokumen dan pemanfaatan wajar (fair-use) 5 kuota gratis setiap hari di seluruh 9 layanan publik BikinKilat.web.id.',
     images: ['https://bikinkilat.web.id/og-image.png'],
   },
 };

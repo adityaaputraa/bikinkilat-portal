@@ -18,7 +18,7 @@ export function InteractiveComparison() {
     {
       metric: 'Akses & Biaya Layanan',
       manual: 'Tarif jasa komersial mahal atau langganan software berbayar',
-      bikinkilat: '100% Bebas Biaya Layanan (Inisiatif Publik 20 Kuota/Hari)',
+      bikinkilat: 'Paket Gratis 5 Kuota/Hari, Kilat Pass Rp 19.000/bulan',
       highlight: true
     },
     {

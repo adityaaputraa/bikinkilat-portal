@@ -123,10 +123,10 @@ export function EnterpriseBento() {
                 Alokasi Akses Terpadu
               </span>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-1 mb-3">
-                20 Kuota Gratis di 9 Subdomain
+                5 Kuota Gratis Setiap Hari di 9 Subdomain
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Tidak ada biaya apa pun. Cukup login sekali dengan akun Google, alokasi 20 kuota harian otomatis aktif dan dapat digunakan bebas di slide, modul ajar, CV, RAB, hingga pasfoto tanpa registrasi ulang.
+                Paket Gratis memberi 5 kuota setiap hari. Cukup login sekali dengan akun Google, kuota otomatis aktif dan dapat digunakan di slide, modul ajar, CV, RAB, hingga pasfoto tanpa registrasi ulang. Butuh lebih banyak? Kilat Pass dan Kilat Pro tersedia di halaman Kasir.
               </p>
             </div>
 

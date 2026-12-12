@@ -127,7 +127,7 @@ export function TransactionHistory({ lastUpdated }: TransactionHistoryProps) {
 
       {transactions.length === 0 ? (
         <div className="py-8 text-center text-slate-500 dark:text-slate-400 text-sm">
-          {loading ? 'Memuat data alokasi...' : 'Belum ada riwayat transaksi. Seluruh layanan kini bebas biaya (Rp 0) dengan 20 kuota gratis harian.'}
+          {loading ? 'Memuat data alokasi...' : 'Belum ada riwayat transaksi. Paket Gratis memberi 5 kuota setiap hari; riwayat pembayaran langganan akan tampil di sini setelah berlangganan.'}
         </div>
       ) : (
         <div className="overflow-x-auto">

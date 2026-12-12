@@ -92,7 +92,7 @@ async function handleVerify(request: Request) {
           success: false,
           valid: false,
           error:
-            'Alokasi kuota harian akun Anda telah mencapai batas wajar (Sisa: 0 Kuota). Alokasi 20 kuota dokumen otomatis diperbarui setiap malam pukul 00:00 WIB.',
+            'Alokasi kuota harian akun Anda telah mencapai batas wajar (Sisa: 0 Kuota). Alokasi 5 kuota gratis otomatis diperbarui setiap malam pukul 00:00 WIB.',
           tokens: 0,
         },
         { status: 429, headers: CORS_HEADERS }

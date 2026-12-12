@@ -200,7 +200,7 @@ export function EfficiencyCalculator({ onOpenCashier }: EfficiencyCalculatorProp
               </div>
               <div className="flex items-center gap-2 font-medium">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span>20 Kuota Gratis Harian</span>
+                <span>5 Kuota Gratis Setiap Hari</span>
               </div>
             </div>
 

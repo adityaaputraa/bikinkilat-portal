@@ -18,18 +18,13 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: '/kasir',
-        destination: '/kapasitas',
-        permanent: true,
-      },
-      {
         source: '/bayar',
-        destination: '/kapasitas',
+        destination: '/kasir',
         permanent: true,
       },
       {
         source: '/topup',
-        destination: '/kapasitas',
+        destination: '/kasir',
         permanent: true,
       },
       {
