@@ -4,10 +4,10 @@ import { supabaseAdmin } from '@/lib/supabase';
 export const dynamic = 'force-dynamic';
 
 // Saldo awal user baru: konstanta SERVER (bukan dari klien).
-// Fase 1 (v3.0.0 freemium): Gratis 5 kuota/hari.
-// Jembatan jalur live sampai Fase 2 memasang deduct -> consume_quota; langganan
-// trial Pass 7 hari dibuat oleh trigger database, bukan oleh route ini.
-const INITIAL_TOKENS = 5;
+// Fase 2 v3.0.0: tidak ada lagi grant token saat signup; pengguna baru
+// mendapat trial Kilat Pass 7 hari (kuota 140) lewat trigger database;
+// kuota gratis 5/hari ditegakkan consume_quota.
+const INITIAL_TOKENS = 0;
 
 // Verifikasi JWT Supabase (GoTrue) dari header Authorization.
 // Pola yang sama sudah dipakai di /api/external-services/launch.
