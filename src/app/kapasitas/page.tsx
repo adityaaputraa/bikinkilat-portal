@@ -26,71 +26,59 @@ import {
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { useAuth } from '@/lib/auth-context';
+import { DOCUMENT_COST_BREAKDOWN } from '@/lib/ecosystem';
 
+// Daftar tampil halaman ini: hanya id + nama tampil + deskripsi + ikon.
+// Biaya kuota, format, dan URL TIDAK di-hardcode di sini — semuanya dibaca dari
+// DOCUMENT_COST_BREAKDOWN (satu sumber kebenaran, src/lib/ecosystem.ts).
 const TOOLS_LIST = [
-  { 
-    name: 'Slide & Makalah', 
-    cost: '2 Kuota', 
-    icon: Presentation, 
-    url: 'https://slide.bikinkilat.web.id',
+  {
+    id: '02-slide',
+    name: 'Slide & Makalah',
+    icon: Presentation,
     desc: 'Draf presentasi 16:9 widescreen & naskah makalah ilmiah',
-    formats: '.pptx, .docx'
   },
-  { 
-    name: 'Modul Ajar Guru', 
-    cost: '2 Kuota', 
-    icon: BookOpen, 
-    url: 'https://modul.bikinkilat.web.id',
+  {
+    id: '03-modul',
+    name: 'Modul Ajar Guru',
+    icon: BookOpen,
     desc: 'RPP Kurikulum Merdeka, LKPD, rubrik asesmen, bank soal HOTS',
-    formats: '.docx, .pdf'
   },
-  { 
-    name: 'Resume Standar ATS', 
-    cost: '1 Kuota', 
-    icon: FileText, 
-    url: 'https://cv.bikinkilat.web.id',
+  {
+    id: '04-cv',
+    name: 'Resume Standar ATS',
+    icon: FileText,
     desc: 'Resume ramah parser sistem ATS dan surat lamaran kerja',
-    formats: '.docx, .pdf'
   },
-  { 
-    name: 'Kalkulator RAB Anggaran', 
-    cost: '2 Kuota', 
-    icon: Calculator, 
-    url: 'https://rab.bikinkilat.web.id',
+  {
+    id: '05-rab',
+    name: 'Kalkulator RAB Anggaran',
+    icon: Calculator,
     desc: 'Perhitungan estimasi biaya konstruksi, renovasi, & event',
-    formats: '.xlsx, .pdf'
   },
-  { 
-    name: 'Surat Kontrak & Somasi', 
-    cost: '2 Kuota', 
-    icon: Scale, 
-    url: 'https://surat.bikinkilat.web.id',
+  {
+    id: '06-surat',
+    name: 'Surat Kontrak & Somasi',
+    icon: Scale,
     desc: 'Draf perjanjian kerja, sewa menyewa, SPK, dan somasi resmi',
-    formats: '.docx, .pdf'
   },
-  { 
-    name: 'Kalkulator Faraidh Waris', 
-    cost: '1 Kuota', 
-    icon: FileCheck, 
-    url: 'https://waris.bikinkilat.web.id',
+  {
+    id: '07-waris',
+    name: 'Kalkulator Faraidh Waris',
+    icon: FileCheck,
     desc: 'Simulasi pembagian hak waris sesuai Kompilasi Hukum Islam (KHI)',
-    formats: '.pdf'
   },
-  { 
-    name: 'Proposal Usaha & KUR', 
-    cost: '2 Kuota', 
-    icon: TrendingUp, 
-    url: 'https://proposal.bikinkilat.web.id',
+  {
+    id: '08-proposal',
+    name: 'Proposal Usaha & KUR',
+    icon: TrendingUp,
     desc: 'Business plan perbankan, permohonan KUR UMKM, proposal sponsor',
-    formats: '.docx, .pdf'
   },
-  { 
-    name: 'Studio Pasfoto CPNS', 
-    cost: '3 Kuota', 
-    icon: Camera, 
-    url: 'https://pasfoto.bikinkilat.web.id',
+  {
+    id: '09-pasfoto',
+    name: 'Studio Pasfoto CPNS',
+    icon: Camera,
     desc: 'Jas formal, kemeja putih, latar merah/biru, lembar cetak 4R',
-    formats: '.png, .jpg'
   },
 ];
 
@@ -254,10 +242,12 @@ export default function KapasitasPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {TOOLS_LIST.map((tool) => {
                 const IconComp = tool.icon;
+                // Biaya, format, dan URL dibaca dari satu sumber kebenaran.
+                const costItem = DOCUMENT_COST_BREAKDOWN.find((doc) => doc.id === tool.id);
                 return (
                   <a
                     key={tool.name}
-                    href={tool.url}
+                    href={costItem ? costItem.url : '#'}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 transition flex flex-col justify-between group shadow-2xs hover:shadow-sm"
@@ -268,7 +258,7 @@ export default function KapasitasPage() {
                           <IconComp className="w-4 h-4" />
                         </div>
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800">
-                          {tool.cost}
+                          {costItem ? `${costItem.tokenCost} Kuota` : '—'}
                         </span>
                       </div>
                       <h3 className="text-xs font-extrabold text-slate-900 dark:text-white leading-tight mb-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
@@ -280,7 +270,7 @@ export default function KapasitasPage() {
                     </div>
 
                     <div className="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 font-mono">
-                      <span>Format: {tool.formats}</span>
+                      <span>Format: {costItem ? costItem.outputFormats.join(', ') : '—'}</span>
                       <ExternalLink className="w-3 h-3 group-hover:text-indigo-500 transition-colors" />
                     </div>
                   </a>

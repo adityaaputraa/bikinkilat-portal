@@ -1,4 +1,13 @@
-export interface EcosystemApp {
+// SATU-SATUNYA sumber kebenaran biaya kuota per layanan (BikinKilat v3.0.0 Fase 1).
+// Sebelumnya ada dua tabel biaya yang bertentangan dan /kapasitas meng-hardcode
+// angka sendiri. Sekarang: Dashboard, Beranda, /kapasitas, dan /transparansi
+// semuanya membaca dari DOCUMENT_COST_BREAKDOWN di bawah ini. Biaya final
+// (rencana final §B.9/§C): Slide 2, Modul 2, CV 1, RAB 2, Surat 2, Waris 1,
+// Proposal 2, PasFoto 1.
+// Kolom tampilan (title, tagline, category, badgeColor, iconName, features, ...)
+// ikut di tabel ini supaya kartu layanan tidak butuh tabel kedua — tetapi angka
+// biaya (tokenCost) hanya ada di sini, di satu tempat.
+export interface DocumentCostItem {
   id: string;
   name: string;
   subdomain: string;
@@ -17,9 +26,11 @@ export interface EcosystemApp {
   complianceStandard?: string;
   exampleUseCase?: string;
   turnaroundTime?: string;
+  costLabel: string;
+  notes: string;
 }
 
-export const ECOSYSTEM_APPS: EcosystemApp[] = [
+export const DOCUMENT_COST_BREAKDOWN: DocumentCostItem[] = [
   {
     id: '01-portal',
     name: 'Portal Bikinkilat',
@@ -38,7 +49,9 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     deliverableHighlight: 'Kunci Akses Universal & Status Sinkronisasi Seluruh Layanan',
     complianceStandard: 'Autentikasi Terenkripsi & TLS 1.3',
     exampleUseCase: 'Kelola kuota, sinkronisasi sesi 9 subdomain, dan pantau status server',
-    turnaroundTime: 'Instan'
+    turnaroundTime: 'Instan',
+    costLabel: 'Termasuk (Rp 0)',
+    notes: 'Pusat akun terpadu: kelola kuota dan akses seluruh layanan dari satu dashboard.',
   },
   {
     id: '02-slide',
@@ -58,7 +71,9 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     deliverableHighlight: '10-15 Slide Lengkap + Speaker Notes + Makalah DOCX Pendamping',
     complianceStandard: 'Widescreen 16:9 + Sitasi APA/IEEE Ilmiah',
     exampleUseCase: 'Sidang skripsi, pitch deck bisnis investor, paparan kuliah tamu & webinar',
-    turnaroundTime: '< 2 Detik'
+    turnaroundTime: '< 2 Detik',
+    costLabel: 'Gratis Rp 0 (Fair-Use)',
+    notes: 'Termasuk file presentasi widescreen 16:9, speaker notes, dan naskah makalah.',
   },
   {
     id: '03-modul',
@@ -78,7 +93,9 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     deliverableHighlight: 'Modul Ajar DOCX + Lembar Kerja Siswa (LKPD) + Format Penilaian',
     complianceStandard: 'Kepmendikbudristek No. 16/2022 & Taksonomi Bloom',
     exampleUseCase: 'RPP 1 lembar, modul tematik fase D, LKPD kontekstual & bank soal PAS/PAT',
-    turnaroundTime: '< 2 Detik'
+    turnaroundTime: '< 2 Detik',
+    costLabel: 'Gratis Rp 0 (Fair-Use)',
+    notes: 'Rancangan RPP, modul ajar, rubrik asesmen diagnostik, dan kisi-kisi soal.',
   },
   {
     id: '04-cv',
@@ -98,7 +115,9 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     deliverableHighlight: 'Resume Single-Column Standar ATS + Cover Letter Siap Seleksi HRD',
     complianceStandard: 'International ATS Parser 2026 (Single Column)',
     exampleUseCase: 'Seleksi MT BUMN, software engineer unicorn, posisi admin & korporasi multinasional',
-    turnaroundTime: '< 2 Detik'
+    turnaroundTime: '< 2 Detik',
+    costLabel: 'Gratis Rp 0 (Fair-Use)',
+    notes: 'Resume single-column ramah parser ATS beserta surat lamaran pengantar.',
   },
   {
     id: '05-rab',
@@ -108,7 +127,7 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     title: 'Kalkulator RAB Proyek Konstruksi, Renovasi & Event',
     tagline: 'Estimasi anggaran biaya material dan upah tenaga kerja berdasarkan simulasi Analisis Harga Satuan Pekerjaan (AHSP) standar SNI.',
     category: 'Bisnis',
-    tokenCost: 3,
+    tokenCost: 2,
     outputFormats: ['.xlsx', '.pdf'],
     status: 'live',
     badgeColor: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
@@ -118,7 +137,9 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     deliverableHighlight: 'File Excel (.xlsx) dengan Rumus Otomatis + Rekap Anggaran PDF',
     complianceStandard: 'Standar Nasional Indonesia (SNI) & AHSP PUPR',
     exampleUseCase: 'Renovasi rumah 100m2, pembangunan ruko, tender pengadaan & anggaran event akbar',
-    turnaroundTime: '< 2 Detik'
+    turnaroundTime: '< 2 Detik',
+    costLabel: 'Gratis Rp 0 (Fair-Use)',
+    notes: 'Workbook Excel dengan formula hitung volume x analisa harga satuan aktif.',
   },
   {
     id: '06-surat',
@@ -138,7 +159,9 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     deliverableHighlight: 'Surat Perjanjian DOCX Rapi Siap Tanda Tangan & E-Meterai',
     complianceStandard: 'Kitab Undang-Undang Hukum Perdata (KUHPerdata)',
     exampleUseCase: 'Perjanjian kerja waktu tertentu (PKWT), sewa-menyewa ruko, MoU kemitraan & somasi',
-    turnaroundTime: '< 2 Detik'
+    turnaroundTime: '< 2 Detik',
+    costLabel: 'Gratis Rp 0 (Fair-Use)',
+    notes: 'Draf kerangka perjanjian bisnis terstruktur siap telaah oleh penasihat hukum.',
   },
   {
     id: '07-waris',
@@ -148,7 +171,7 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     title: 'Kalkulator Faraidh Waris Islam & Bagan Silsilah',
     tagline: 'Hitung porsi waris dzawil furudh dan ashabah secara adil dan transparan berlandaskan Kompilasi Hukum Islam (KHI) dan fiqih mawaris.',
     category: 'Legal',
-    tokenCost: 2,
+    tokenCost: 1,
     outputFormats: ['.pdf', '.png'],
     status: 'live',
     badgeColor: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800',
@@ -158,7 +181,9 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     deliverableHighlight: 'Tabel Porsi Harta Bersih + Diagram Silsilah Keluarga Format PDF/PNG',
     complianceStandard: 'Kompilasi Hukum Islam (KHI) Buku II RI',
     exampleUseCase: 'Simulasi pembagian harta waris keluarga besar, kalkulasi rad, hajib & ashabah',
-    turnaroundTime: '< 2 Detik'
+    turnaroundTime: '< 2 Detik',
+    costLabel: 'Gratis Rp 0 (Fair-Use)',
+    notes: 'Tabel simulasi bagian ahli waris berdasarkan Kompilasi Hukum Islam (KHI).',
   },
   {
     id: '08-proposal',
@@ -168,7 +193,7 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     title: 'Generator Proposal Usaha, Sponsorship & KUR UMKM',
     tagline: 'Rancang proposal bisnis meyakinkan untuk pengajuan permodalan perbankan (KUR), kemitraan investor, dan permohonan sponsor kegiatan.',
     category: 'Bisnis',
-    tokenCost: 3,
+    tokenCost: 2,
     outputFormats: ['.docx', '.pdf'],
     status: 'live',
     badgeColor: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800',
@@ -178,7 +203,9 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     deliverableHighlight: 'Draf Proposal Lengkap DOCX + Ringkasan Eksekutif (One-Pager)',
     complianceStandard: 'Format Standar Perbankan KUR Mandiri/BRI/BNI',
     exampleUseCase: 'Pengajuan kredit usaha KUR Rp 50jt - 500jt, proposal sponsorship festival kampus',
-    turnaroundTime: '< 2 Detik'
+    turnaroundTime: '< 2 Detik',
+    costLabel: 'Gratis Rp 0 (Fair-Use)',
+    notes: 'Struktur proposal bisnis lengkap dengan simulasi proyeksi finansial.',
   },
   {
     id: '09-pasfoto',
@@ -198,92 +225,8 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     deliverableHighlight: 'Pasfoto HD Siap Upload Portal SSCASN + Lembar Cetak Siap Print',
     complianceStandard: 'Standar Resmi SSCASN BKN RI (Format JPEG)',
     exampleUseCase: 'Foto pendaftaran CPNS/PPPK 2026, kartu ujian BUMN, paspor imigrasi & visa',
-    turnaroundTime: '< 2 Detik'
-  }
-];
-
-export interface DocumentCostItem {
-  id: string;
-  name: string;
-  subdomain: string;
-  tokenCost: number;
-  outputFormats: string[];
-  costLabel: string;
-  notes: string;
-}
-
-export const DOCUMENT_COST_BREAKDOWN: DocumentCostItem[] = [
-  {
-    id: '02-slide',
-    name: 'Slide Presentasi PPTX & Makalah DOCX',
-    subdomain: 'slide.bikinkilat.web.id',
-    tokenCost: 2,
-    outputFormats: ['.pptx', '.docx', '.md'],
-    costLabel: 'Gratis Rp 0 (Fair-Use)',
-    notes: 'Termasuk file presentasi widescreen 16:9, speaker notes, dan naskah makalah.',
-  },
-  {
-    id: '03-modul',
-    name: 'Modul Ajar Kurikulum Merdeka & Soal',
-    subdomain: 'modul.bikinkilat.web.id',
-    tokenCost: 2,
-    outputFormats: ['.docx', '.pdf'],
-    costLabel: 'Gratis Rp 0 (Fair-Use)',
-    notes: 'Rancangan RPP, modul ajar, rubrik asesmen diagnostik, dan kisi-kisi soal.',
-  },
-  {
-    id: '04-cv',
-    name: 'Resume Standar ATS & Surat Lamaran',
-    subdomain: 'cv.bikinkilat.web.id',
-    tokenCost: 1,
-    outputFormats: ['.pdf', '.docx'],
-    costLabel: 'Gratis Rp 0 (Fair-Use)',
-    notes: 'Resume single-column ramah parser ATS beserta surat lamaran pengantar.',
-  },
-  {
-    id: '05-rab',
-    name: 'Kalkulator RAB Proyek Konstruksi/Renovasi',
-    subdomain: 'rab.bikinkilat.web.id',
-    tokenCost: 2,
-    outputFormats: ['.xlsx', '.pdf'],
-    costLabel: 'Gratis Rp 0 (Fair-Use)',
-    notes: 'Workbook Excel dengan formula hitung volume x analisa harga satuan aktif.',
-  },
-  {
-    id: '06-surat',
-    name: 'Draf Perjanjian Kontrak & Somasi Hukum',
-    subdomain: 'surat.bikinkilat.web.id',
-    tokenCost: 2,
-    outputFormats: ['.docx', '.pdf'],
-    costLabel: 'Gratis Rp 0 (Fair-Use)',
-    notes: 'Draf kerangka perjanjian bisnis terstruktur siap telaah oleh penasihat hukum.',
-  },
-  {
-    id: '07-waris',
-    name: 'Simulasi Faraidh Waris & Silsilah',
-    subdomain: 'waris.bikinkilat.web.id',
-    tokenCost: 1,
-    outputFormats: ['.pdf', '.png'],
-    costLabel: 'Gratis Rp 0 (Fair-Use)',
-    notes: 'Tabel simulasi bagian ahli waris berdasarkan Kompilasi Hukum Islam (KHI).',
-  },
-  {
-    id: '08-proposal',
-    name: 'Draf Proposal Usaha / KUR & Sponsor',
-    subdomain: 'proposal.bikinkilat.web.id',
-    tokenCost: 2,
-    outputFormats: ['.docx', '.pdf'],
-    costLabel: 'Gratis Rp 0 (Fair-Use)',
-    notes: 'Struktur proposal bisnis lengkap dengan simulasi proyeksi finansial.',
-  },
-  {
-    id: '09-pasfoto',
-    name: 'Studio Pas Foto Formal CPNS/Kedutaan',
-    subdomain: 'pasfoto.bikinkilat.web.id',
-    tokenCost: 3,
-    outputFormats: ['.png', '.jpg', '.pdf'],
+    turnaroundTime: '< 2 Detik',
     costLabel: 'Gratis Rp 0 (Fair-Use)',
     notes: 'Foto formal pakaian kemeja jas dan opsi latar merah/biru ukuran resmi.',
   },
 ];
-

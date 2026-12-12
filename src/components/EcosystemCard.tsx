@@ -19,10 +19,10 @@ import {
   Clock,
   Sparkles
 } from 'lucide-react';
-import { EcosystemApp } from '@/lib/ecosystem';
+import { DocumentCostItem } from '@/lib/ecosystem';
 
 interface EcosystemCardProps {
-  app: EcosystemApp;
+  app: DocumentCostItem;
 }
 
 export function EcosystemCard({ app }: EcosystemCardProps) {

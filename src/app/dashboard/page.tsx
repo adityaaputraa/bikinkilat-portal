@@ -32,7 +32,7 @@ import { Footer } from '@/components/Footer';
 import { BrandLogo } from '@/components/BrandLogo';
 import { AccountSecuritySection } from '@/components/AccountSecuritySection';
 import { PersonalAccessTokenSection } from '@/components/PersonalAccessTokenSection';
-import { ECOSYSTEM_APPS } from '@/lib/ecosystem';
+import { DOCUMENT_COST_BREAKDOWN } from '@/lib/ecosystem';
 
 interface TransactionItem {
   id: string;
@@ -395,7 +395,7 @@ export default function UserDashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {ECOSYSTEM_APPS.map((app) => (
+            {DOCUMENT_COST_BREAKDOWN.map((app) => (
               <div
                 key={app.id}
                 className="bg-white dark:bg-slate-900/90 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-[0_4px_20px_rgba(15,23,42,0.02)] hover:border-indigo-500/50 dark:hover:border-indigo-500/50 transition-all flex flex-col justify-between group"

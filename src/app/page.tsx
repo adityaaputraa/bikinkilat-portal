@@ -7,7 +7,7 @@ import { Navbar } from '@/components/Navbar';
 import { EcosystemCard } from '@/components/EcosystemCard';
 import { MobileQuickDock } from '@/components/MobileQuickDock';
 import { Footer } from '@/components/Footer';
-import { ECOSYSTEM_APPS } from '@/lib/ecosystem';
+import { DOCUMENT_COST_BREAKDOWN } from '@/lib/ecosystem';
 import { useAuth } from '@/lib/auth-context';
 import { 
   Coins, 
@@ -131,7 +131,7 @@ export default function PortalHomePage() {
 
   const categories = ['Semua', 'Akademik', 'Karier', 'Bisnis', 'Legal', 'Kreatif'];
 
-  const filteredApps = ECOSYSTEM_APPS.filter((app) => {
+  const filteredApps = DOCUMENT_COST_BREAKDOWN.filter((app) => {
     const matchesCategory = activeCategory === 'Semua' || app.category === activeCategory;
     const q = searchQuery.toLowerCase().trim();
     if (!q) return matchesCategory;

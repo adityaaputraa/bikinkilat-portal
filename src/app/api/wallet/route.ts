@@ -4,9 +4,10 @@ import { supabaseAdmin } from '@/lib/supabase';
 export const dynamic = 'force-dynamic';
 
 // Saldo awal user baru: konstanta SERVER (bukan dari klien).
-// Dipertahankan 20 seperti perilaku saat ini. Model v3 (Gratis 5 kuota/hari)
-// akan menggantikannya di Fase 1 — ubah SATU tempat ini bila diputuskan.
-const INITIAL_TOKENS = 20;
+// Fase 1 (v3.0.0 freemium): Gratis 5 kuota/hari.
+// Jembatan jalur live sampai Fase 2 memasang deduct -> consume_quota; langganan
+// trial Pass 7 hari dibuat oleh trigger database, bukan oleh route ini.
+const INITIAL_TOKENS = 5;
 
 // Verifikasi JWT Supabase (GoTrue) dari header Authorization.
 // Pola yang sama sudah dipakai di /api/external-services/launch.
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
   try {
     // Fase 0: identitas WAJIB dibuktikan dengan JWT.
     // Sebelumnya userId diambil mentah dari query — siapa pun bisa membuat
-    // akun 20-token untuk UUID arbitrer dan membaca saldo user lain.
+    // akun 5-token untuk UUID arbitrer dan membaca saldo user lain.
     const authUser = await verifySession(request);
     if (!authUser) {
       return NextResponse.json({
