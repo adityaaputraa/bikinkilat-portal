@@ -56,8 +56,15 @@ function AuthCallbackContent() {
       "Pengguna BikinKilat";
 
     try {
+      // Fase 0: kirim JWT agar /api/wallet bisa memverifikasi identitas.
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       const res = await fetch(
-        `/api/wallet?userId=${u.id}&email=${encodeURIComponent(uEmail)}&name=${encodeURIComponent(uName)}`
+        `/api/wallet?userId=${u.id}&email=${encodeURIComponent(uEmail)}&name=${encodeURIComponent(uName)}`,
+        session?.access_token
+          ? { headers: { Authorization: `Bearer ${session.access_token}` } }
+          : undefined,
       );
       const walletData = await res.json();
       const tokens = typeof walletData.tokens === "number" ? walletData.tokens : 20;

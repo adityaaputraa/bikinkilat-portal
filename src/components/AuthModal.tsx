@@ -90,10 +90,17 @@ export function AuthModal() {
     }
 
     try {
+      // Fase 0: kirim JWT agar /api/wallet bisa memverifikasi identitas.
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       const res = await fetch(
         `/api/wallet?userId=${targetUser.id}&email=${encodeURIComponent(targetUser.email || "")}&name=${encodeURIComponent(
           targetUser.user_metadata?.full_name || targetUser.email?.split("@")[0] || "Pengguna"
-        )}`
+        )}`,
+        session?.access_token
+          ? { headers: { Authorization: `Bearer ${session.access_token}` } }
+          : undefined,
       );
       const walletData = await res.json();
       const userTokens = typeof walletData.tokens === "number" ? walletData.tokens : 5;

@@ -3,22 +3,54 @@ import { supabaseAdmin } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 
+// Saldo awal user baru: konstanta SERVER (bukan dari klien).
+// Dipertahankan 20 seperti perilaku saat ini. Model v3 (Gratis 5 kuota/hari)
+// akan menggantikannya di Fase 1 — ubah SATU tempat ini bila diputuskan.
+const INITIAL_TOKENS = 20;
+
+// Verifikasi JWT Supabase (GoTrue) dari header Authorization.
+// Pola yang sama sudah dipakai di /api/external-services/launch.
+// Mengembalikan user terverifikasi, atau null bila tidak ada/tidak valid.
+async function verifySession(request: Request) {
+  const authHeader = request.headers.get('authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  const accessToken = authHeader.replace('Bearer ', '').trim();
+  if (!accessToken) return null;
+  const {
+    data: { user },
+    error,
+  } = await supabaseAdmin.auth.getUser(accessToken);
+  if (error || !user) return null;
+  return user;
+}
+
 export async function GET(request: Request) {
   try {
-    const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId');
-
-    // Pengguna belum login: saldo selalu 0 token
-    if (!userId || userId === 'null' || userId === 'undefined' || userId === 'guest') {
+    // Fase 0: identitas WAJIB dibuktikan dengan JWT.
+    // Sebelumnya userId diambil mentah dari query — siapa pun bisa membuat
+    // akun 20-token untuk UUID arbitrer dan membaca saldo user lain.
+    const authUser = await verifySession(request);
+    if (!authUser) {
       return NextResponse.json({
         success: true,
         tokens: 0,
         isLoggedIn: false,
-        message: 'Pengguna belum masuk. Masuk akun untuk mengaktifkan 20 kuota harian.',
+        message: 'Pengguna belum masuk. Masuk akun untuk mengaktifkan kuota harian.',
       });
     }
 
-    const email = searchParams.get('email') || `user-${userId.slice(0, 8)}@bikinkilat.web.id`;
+    const { searchParams } = new URL(request.url);
+    const userId = searchParams.get('userId');
+
+    // userId query harus sama persis dengan subjek JWT.
+    if (!userId || userId !== authUser.id) {
+      return NextResponse.json(
+        { success: false, tokens: 0, isLoggedIn: false, error: 'userId tidak cocok dengan sesi login.' },
+        { status: 403 },
+      );
+    }
+
+    const email = searchParams.get('email') || authUser.email || `user-${userId.slice(0, 8)}@bikinkilat.web.id`;
     const name = searchParams.get('name') || 'Pengguna BikinKilat';
 
     const { data: user, error } = await supabaseAdmin
@@ -37,7 +69,7 @@ export async function GET(request: Request) {
       });
     }
 
-    // Jika pengguna baru login pertama kali: berikan 20 kuota harian
+    // Jika pengguna baru login pertama kali: berikan kuota awal (konstanta server).
     if (!user) {
       const { data: newUser, error: insertErr } = await supabaseAdmin
         .from('users')
@@ -45,7 +77,7 @@ export async function GET(request: Request) {
           id: userId,
           email,
           name,
-          tokens: 20, // 20 kuota harian khusus pengguna baru yang telah login
+          tokens: INITIAL_TOKENS,
         })
         .select()
         .single();
@@ -54,15 +86,15 @@ export async function GET(request: Request) {
         console.warn('Gagal menyimpan pengguna baru:', insertErr);
         return NextResponse.json({
           success: true,
-          tokens: 20,
+          tokens: INITIAL_TOKENS,
           isLoggedIn: true,
-          user: { id: userId, email, name, tokens: 20 },
+          user: { id: userId, email, name, tokens: INITIAL_TOKENS },
         });
       }
 
       return NextResponse.json({
         success: true,
-        tokens: newUser ? newUser.tokens : 20,
+        tokens: newUser ? newUser.tokens : INITIAL_TOKENS,
         isLoggedIn: true,
         user: newUser,
       });
@@ -85,16 +117,58 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { userId, email, name, tokens } = body;
-
-    // Pembelian atau perubahan saldo WAJIB memiliki userId yang valid (sudah login)
-    if (!userId || userId === 'null' || userId === 'undefined' || userId === 'guest') {
+    // 1. Identitas WAJIB dibuktikan dengan JWT Supabase (GoTrue),
+    //    bukan dengan `userId` yang dikirim di body.
+    //    Pola yang sama sudah dipakai di /api/external-services/launch.
+    const authUser = await verifySession(request);
+    if (!authUser) {
       return NextResponse.json(
-        { success: false, error: 'Akses ditolak: Anda wajib masuk akun terlebih dahulu.' },
-        { status: 401 }
+        { success: false, error: 'Akses ditolak: sesi login tidak valid.' },
+        { status: 401 },
       );
     }
+
+    const body = await request.json().catch(() => ({}));
+    // SENGAJA: `tokens` tidak pernah didestruktur dari body.
+    // Saldo hanya boleh ditulis oleh server (lihat INITIAL_TOKENS di atas
+    // dan route pemotong kuota verify-token / external-services/launch).
+    // Nilai `tokens` apa pun yang dikirim klien diabaikan sepenuhnya.
+    const { userId, email, name } = body as {
+      userId?: unknown;
+      email?: unknown;
+      name?: unknown;
+    };
+
+    // 2. userId body harus sama persis dengan subjek JWT.
+    //    Ini menutup lubang lama: sebelumnya siapa pun bisa menulis
+    //    saldo user lain hanya dengan mengetahui UUID-nya.
+    if (typeof userId !== 'string' || userId !== authUser.id) {
+      return NextResponse.json(
+        { success: false, error: 'Akses ditolak: userId tidak cocok dengan sesi login.' },
+        { status: 403 },
+      );
+    }
+
+    // 3. Validasi email/nama (satu-satunya field yang boleh diubah).
+    //    Portal hanya menerima @gmail.com (lihat auth-context.tsx).
+    const cleanEmail =
+      typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+
+    if (cleanEmail && (!cleanEmail.endsWith('@gmail.com') || cleanEmail.length > 254)) {
+      return NextResponse.json(
+        { success: false, error: 'Email harus alamat @gmail.com yang valid.' },
+        { status: 400 },
+      );
+    }
+    if (cleanName.length > 100) {
+      return NextResponse.json(
+        { success: false, error: 'Nama terlalu panjang (maksimal 100 karakter).' },
+        { status: 400 },
+      );
+    }
+
+    const fallbackEmail = `user-${userId.slice(0, 8)}@bikinkilat.web.id`;
 
     const { data: user, error } = await supabaseAdmin
       .from('users')
@@ -106,14 +180,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 
+    // 4a. User belum ada: buat dengan saldo awal dari server.
     if (!user) {
       const { data: created, error: createErr } = await supabaseAdmin
         .from('users')
         .insert({
           id: userId,
-          email: email || `user-${userId.slice(0, 8)}@bikinkilat.web.id`,
-          name: name || 'Pengguna BikinKilat',
-          tokens: typeof tokens === 'number' ? tokens : 5,
+          email: cleanEmail || authUser.email || fallbackEmail,
+          name: cleanName || 'Pengguna BikinKilat',
+          tokens: INITIAL_TOKENS,
         })
         .select()
         .single();
@@ -125,18 +200,26 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, tokens: created.tokens, user: created });
     }
 
-    const updatePayload: Record<string, any> = {};
-    if (typeof tokens === 'number' && !isNaN(tokens) && isFinite(tokens)) {
-      updatePayload.tokens = Math.max(0, Math.floor(tokens));
-    }
-    if (email) updatePayload.email = email;
-    if (name) updatePayload.name = name;
+    // 4b. User sudah ada: update HANYA email/nama. `tokens` tidak disentuh.
+    const updatePayload: Record<string, string> = {};
+    if (cleanEmail) updatePayload.email = cleanEmail;
+    if (cleanName) updatePayload.name = cleanName;
 
-    await supabaseAdmin.from('users').update(updatePayload).eq('id', userId);
+    if (Object.keys(updatePayload).length > 0) {
+      const { error: updateErr } = await supabaseAdmin
+        .from('users')
+        .update(updatePayload)
+        .eq('id', userId);
+
+      // Sebelumnya error update ditelan diam-diam (tanpa cek).
+      if (updateErr) {
+        return NextResponse.json({ success: false, error: updateErr.message }, { status: 500 });
+      }
+    }
 
     return NextResponse.json({
       success: true,
-      tokens: updatePayload.tokens !== undefined ? updatePayload.tokens : user.tokens,
+      tokens: user.tokens,
     });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });

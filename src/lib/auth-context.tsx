@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
-import { setSharedSessionCookie, clearSharedSessionCookie, getSharedSessionCookie } from "@/lib/session";
+import { setSharedSessionCookie, clearSharedSessionCookie } from "@/lib/session";
 import type { User, Session } from "@supabase/supabase-js";
 
 export interface UserProfile {
@@ -46,8 +46,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const name = sbUser.user_metadata?.full_name || sbUser.user_metadata?.name || email.split("@")[0] || "Pengguna BikinKilat";
       const avatar_url = sbUser.user_metadata?.avatar_url || sbUser.user_metadata?.picture;
 
-      // Sync with centralized wallet/users table
-      const res = await fetch(`/api/wallet?userId=${sbUser.id}&email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`);
+      // Sync with centralized wallet/users table.
+      // Fase 0: kirim JWT agar /api/wallet bisa memverifikasi identitas.
+      // Tanpa header ini wallet mengembalikan isLoggedIn: false.
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const res = await fetch(
+        `/api/wallet?userId=${sbUser.id}&email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`,
+        session?.access_token
+          ? { headers: { Authorization: `Bearer ${session.access_token}` } }
+          : undefined,
+      );
       const data = await res.json();
 
       const userTokens = typeof data.tokens === "number" ? data.tokens : 5;
@@ -93,45 +103,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (session?.user && mounted) {
           setUser(session.user);
           await syncUserProfile(session.user);
-        } else if (typeof window !== "undefined" && window.localStorage.getItem("bikinkilat_auth_user")) {
-          try {
-            const cachedUser = JSON.parse(window.localStorage.getItem("bikinkilat_auth_user") || "null");
-            if (cachedUser?.id && mounted) {
-              setUser(cachedUser);
-              await syncUserProfile(cachedUser);
-            }
-          } catch (e) {
-            console.warn("Failed parsing cached auth user:", e);
-          }
-        } else {
-          // Check shared cookie for cross-subdomain SSO session
-          const shared = getSharedSessionCookie();
-          if (shared.userId && mounted) {
-            try {
-              const res = await fetch(`/api/wallet?userId=${encodeURIComponent(shared.userId)}`);
-              const data = await res.json();
-              if (data.user && mounted) {
-                setUser({
-                  id: data.user.id,
-                  email: data.user.email,
-                  user_metadata: { full_name: data.user.name },
-                } as any);
-                setProfile({
-                  id: data.user.id,
-                  email: data.user.email,
-                  name: data.user.name,
-                  tokens: typeof data.tokens === "number" ? data.tokens : 5,
-                });
-                setTokens(typeof data.tokens === "number" ? data.tokens : 5);
-              } else if (shared.cachedTokens !== null && mounted) {
-                setTokens(shared.cachedTokens);
-              }
-            } catch (e) {
-              if (mounted) setTokens(0);
-            }
-          } else if (mounted) {
-            setTokens(0);
-          }
+        } else if (mounted) {
+          // Fase 0: TIDAK ADA lagi fallback identitas dari localStorage
+          // `bikinkilat_auth_user` (cabang mati — tidak ada yang pernah
+          // menulis kunci itu) maupun dari cookie `bikinkilat_session`
+          // (userId mentah tanpa tanda tangan — siapa pun bisa menyetelnya
+          // dan dianggap sebagai user lain). Identitas hanya berasal dari
+          // sesi GoTrue yang terverifikasi. Bila tidak ada sesi: tamu.
+          setTokens(0);
         }
       } catch (err) {
         console.warn("Auth initialization error:", err);
