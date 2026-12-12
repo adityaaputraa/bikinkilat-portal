@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, QUOTA_UNLIMITED_SENTINEL } from "@/lib/supabase";
 import { setSharedSessionCookie } from "@/lib/session";
 import type { User } from "@supabase/supabase-js";
 import {
@@ -60,18 +60,42 @@ function AuthCallbackContent() {
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      const res = await fetch(
+      // Panggilan ini dipertahankan karena membuat baris `users` bila belum
+      // ada (prasyarat RPC consume_quota). Angka `tokens` dari wallet TIDAK
+      // dipakai: users.tokens SELALU 0 di v3.0.0 (INITIAL_TOKENS 0).
+      await fetch(
         `/api/wallet?userId=${u.id}&email=${encodeURIComponent(uEmail)}&name=${encodeURIComponent(uName)}`,
         session?.access_token
           ? { headers: { Authorization: `Bearer ${session.access_token}` } }
           : undefined,
-      );
-      const walletData = await res.json();
-      const tokens = typeof walletData.tokens === "number" ? walletData.tokens : 20;
-      setSharedSessionCookie(u.id, tokens);
+      ).catch(() => null);
+      // Cookie sesi bersama diisi dari kuota langganan (gateway, sumber
+      // tunggal) — bukan dari users.tokens. Fail-closed: 0 bila kuota
+      // tidak diketahui (bukan fallback 20 seperti sebelumnya).
+      let cookieTokens = 0;
+      try {
+        const qRes = await fetch(
+          '/api/quota',
+          session?.access_token
+            ? { headers: { Authorization: `Bearer ${session.access_token}` } }
+            : undefined,
+        );
+        if (qRes.ok) {
+          const q = await qRes.json();
+          cookieTokens =
+            typeof q?.remaining === 'number'
+              ? q.remaining
+              : q?.plan === 'pro'
+                ? QUOTA_UNLIMITED_SENTINEL
+                : 0;
+        }
+      } catch {
+        cookieTokens = 0;
+      }
+      setSharedSessionCookie(u.id, cookieTokens);
     } catch (syncErr) {
       console.warn("Wallet sync notice:", syncErr);
-      setSharedSessionCookie(u.id, 20);
+      setSharedSessionCookie(u.id, 0);
     }
 
     if (typeof window !== "undefined") {

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabase, fetchQuotaStatus, QUOTA_UNLIMITED_SENTINEL } from "@/lib/supabase";
+import type { QuotaStatus } from "@/lib/supabase";
 import { setSharedSessionCookie, clearSharedSessionCookie } from "@/lib/session";
 import type { User, Session } from "@supabase/supabase-js";
 
@@ -17,6 +18,14 @@ interface AuthContextType {
   user: User | null;
   profile: UserProfile | null;
   tokens: number;
+  // Kuota langganan (sumber tunggal: gateway GET /api/quota/status via proxy
+  // /api/quota). `tokens` di atas adalah sisa kuota finite; untuk Pro
+  // (remaining null) memakai QUOTA_UNLIMITED_SENTINEL — tampilan WAJIB
+  // mengecek plan === 'pro' dulu dan menampilkan "Tanpa batas".
+  quota: QuotaStatus | null;
+  plan: string;
+  canAfford: (cost: number) => boolean;
+  refreshQuota: () => Promise<void>;
   isLoading: boolean;
   isAuthModalOpen: boolean;
   openAuthModal: () => void;
@@ -37,6 +46,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   // Default guest state: { tokens: 0, isLoggedIn: false }
   const [tokens, setTokens] = useState<number>(0); // Pengguna belum login WAJIB 0 token
+  // Kuota langganan dari gateway. null = belum/tidak diketahui (fail-closed).
+  const [quota, setQuota] = useState<QuotaStatus | null>(null);
+  const [plan, setPlan] = useState<string>('free');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
 
@@ -49,40 +61,90 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Sync with centralized wallet/users table.
       // Fase 0: kirim JWT agar /api/wallet bisa memverifikasi identitas.
       // Tanpa header ini wallet mengembalikan isLoggedIn: false.
+      // Panggilan ini dipertahankan karena membuat baris `users` bila belum
+      // ada (prasyarat RPC consume_quota). Angka `tokens` dari wallet TIDAK
+      // dipakai: users.tokens SELALU 0 di v3.0.0 (INITIAL_TOKENS 0).
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      const res = await fetch(
+      await fetch(
         `/api/wallet?userId=${sbUser.id}&email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`,
         session?.access_token
           ? { headers: { Authorization: `Bearer ${session.access_token}` } }
           : undefined,
-      );
-      const data = await res.json();
+      ).catch(() => null);
 
-      const userTokens = typeof data.tokens === "number" ? data.tokens : 5;
-      setTokens(userTokens);
-
-      const p: UserProfile = {
-        id: sbUser.id,
-        email,
-        name,
-        tokens: userTokens,
-        avatar_url,
-      };
-      setProfile(p);
-      setSharedSessionCookie(sbUser.id, userTokens);
+      // Sumber kuota TUNGGAL: gateway GET /api/quota/status (via proxy).
+      // Fail-closed: kuota tidak diketahui = 0, bukan angka palsu.
+      const quotaStatus = await fetchQuotaStatus();
+      if (quotaStatus.ok) {
+        const remaining =
+          quotaStatus.remaining === null || quotaStatus.remaining === undefined
+            ? QUOTA_UNLIMITED_SENTINEL
+            : quotaStatus.remaining;
+        setQuota(quotaStatus);
+        setPlan(quotaStatus.plan || 'free');
+        setTokens(remaining);
+        setProfile({
+          id: sbUser.id,
+          email,
+          name,
+          tokens: remaining,
+          avatar_url,
+        });
+        setSharedSessionCookie(sbUser.id, remaining);
+      } else {
+        setQuota(null);
+        setPlan('free');
+        setTokens(0);
+        setProfile({
+          id: sbUser.id,
+          email,
+          name,
+          tokens: 0,
+          avatar_url,
+        });
+        setSharedSessionCookie(sbUser.id, 0);
+      }
     } catch (err) {
       console.warn("Error syncing user profile:", err);
-      // Fallback
-      setTokens(5);
+      // Fallback fail-closed: kuota tidak diketahui = 0 (bukan 5).
+      setQuota(null);
+      setPlan('free');
+      setTokens(0);
       setProfile({
         id: sbUser.id,
         email: sbUser.email || "",
         name: sbUser.user_metadata?.full_name || "Pengguna BikinKilat",
-        tokens: 5,
+        tokens: 0,
         avatar_url: sbUser.user_metadata?.avatar_url,
       });
+      setSharedSessionCookie(sbUser.id, 0);
+    }
+  }, []);
+
+  const canAfford = useCallback(
+    (cost: number) => {
+      if (!quota) return false; // fail-closed: kuota tidak diketahui = tidak boleh pakai
+      if (quota.plan === 'pro') return true;
+      return quota.remaining !== null && quota.remaining !== undefined && quota.remaining >= cost;
+    },
+    [quota],
+  );
+
+  const refreshQuota = useCallback(async () => {
+    const quotaStatus = await fetchQuotaStatus();
+    if (quotaStatus.ok) {
+      setQuota(quotaStatus);
+      setPlan(quotaStatus.plan || 'free');
+      setTokens(
+        quotaStatus.remaining === null || quotaStatus.remaining === undefined
+          ? QUOTA_UNLIMITED_SENTINEL
+          : quotaStatus.remaining,
+      );
+    } else {
+      setQuota(null);
+      setTokens(0);
     }
   }, []);
 
@@ -130,6 +192,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setProfile(null);
         clearSharedSessionCookie();
         setTokens(0); // WAJIB 0 saat logout
+        setQuota(null);
+        setPlan('free');
       }
     });
 
@@ -302,6 +366,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setProfile(null);
     setTokens(0);
+    setQuota(null);
+    setPlan('free');
   };
 
   return (
@@ -310,6 +376,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         profile,
         tokens,
+        quota,
+        plan,
+        canAfford,
+        refreshQuota,
         isLoading,
         isAuthModalOpen,
         openAuthModal: () => {

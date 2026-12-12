@@ -20,6 +20,7 @@ import { useAuth } from '@/lib/auth-context';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { BrandLogo } from '@/components/BrandLogo';
 import { NotificationCenter } from '@/components/NotificationCenter';
+import { QuotaInfoModal } from '@/components/QuotaInfoModal';
 
 interface NavbarProps {
   tokens?: number;
@@ -27,13 +28,19 @@ interface NavbarProps {
 }
 
 export function Navbar({ tokens: propTokens, onOpenCashier }: NavbarProps) {
-  const { user, profile, tokens: authTokens, signOut } = useAuth();
+  const { user, profile, tokens: authTokens, plan, signOut } = useAuth();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isQuotaModalOpen, setIsQuotaModalOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const activeTokens = typeof propTokens === 'number' ? propTokens : authTokens;
+  // Tampilan kuota: Pro (remaining null → sentinel) WAJIB "Tanpa batas",
+  // bukan angka sentinel. Angka berasal dari kuota langganan (gateway),
+  // bukan users.tokens (selalu 0 di v3.0.0).
+  const quotaLabel = plan === 'pro' ? 'Tanpa batas' : `${activeTokens} Kuota`;
+  const quotaLabelHarian = plan === 'pro' ? 'Tanpa batas' : `${activeTokens} Kuota Harian`;
 
   // Track scroll position for dynamic glass navbar blur
   useEffect(() => {
@@ -111,14 +118,18 @@ export function Navbar({ tokens: propTokens, onOpenCashier }: NavbarProps) {
         {/* Right Section: Tokens, Theme & Auth */}
         <div className="flex items-center gap-2 sm:gap-2.5">
           {/* User Wallet Badge: hidden on phone, visible on sm+ */}
-          <Link
-            href={user ? "/kapasitas" : "/auth?returnUrl=/kapasitas"}
+          {/* Perbaikan Bug 3: pil kuota adalah TOMBOL yang membuka modal kuota,
+              bukan lagi link ke /kapasitas. */}
+          <button
+            type="button"
+            onClick={() => setIsQuotaModalOpen(true)}
             className="hidden sm:flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3 py-1.5 bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-full text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold shadow-xs hover:border-indigo-300 dark:hover:border-indigo-700 active:scale-95 transition-all duration-200 whitespace-nowrap"
-            title={user ? "Kuota Harian Anda (Otomatis Reset Tiap 00:00 WIB)" : "Masuk Akun untuk Mengaktifkan 5 Kuota Harian"}
+            title="Lihat sisa kuota & paket Anda"
+            aria-label="Lihat sisa kuota & paket Anda"
           >
             <Coins className="w-3.5 h-3.5 text-amber-500 fill-amber-500 hover:rotate-12 transition-transform" />
-            <span>{user ? `${activeTokens} Kuota` : '0 Kuota'}</span>
-          </Link>
+            <span>{user ? quotaLabel : '0 Kuota'}</span>
+          </button>
 
           {/* Top-up Button: hidden on small screens, visible on lg+ */}
           <button
@@ -173,7 +184,7 @@ export function Navbar({ tokens: propTokens, onOpenCashier }: NavbarProps) {
                     <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">{displayEmail}</p>
                     <div className="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 text-[11px] font-bold">
                       <Coins className="w-3 h-3 text-amber-600 fill-amber-600" />
-                      <span>{activeTokens} Kuota Harian</span>
+                      <span>{quotaLabelHarian}</span>
                     </div>
                   </div>
 
@@ -189,7 +200,7 @@ export function Navbar({ tokens: propTokens, onOpenCashier }: NavbarProps) {
                     <button
                       onClick={() => {
                         setIsDropdownOpen(false);
-                        handleOpenCashier();
+                        setIsQuotaModalOpen(true);
                       }}
                       className="w-full text-left px-3 py-2 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2 transition"
                     >
@@ -288,7 +299,7 @@ export function Navbar({ tokens: propTokens, onOpenCashier }: NavbarProps) {
                   </span>
                   <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400">
                     <Coins className="w-3 h-3 fill-amber-500" />
-                    <span>{activeTokens} Kuota Aktif</span>
+                    <span>{plan === 'pro' ? 'Tanpa batas' : `${activeTokens} Kuota Aktif`}</span>
                   </div>
                 </div>
               </div>
@@ -388,6 +399,8 @@ export function Navbar({ tokens: propTokens, onOpenCashier }: NavbarProps) {
           </div>
         </div>
       )}
+      {/* Modal info kuota — dibuka dari pil kuota (Bug 3) */}
+      <QuotaInfoModal isOpen={isQuotaModalOpen} onClose={() => setIsQuotaModalOpen(false)} />
     </header>
   );
 }

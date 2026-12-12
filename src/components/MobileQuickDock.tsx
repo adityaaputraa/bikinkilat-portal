@@ -12,7 +12,9 @@ interface MobileQuickDockProps {
 }
 
 export function MobileQuickDock({ tokens = 0, onOpenCashier }: MobileQuickDockProps) {
-  const { user } = useAuth();
+  const { user, plan } = useAuth();
+  // Pro (remaining null → sentinel) WAJIB tampil "∞", bukan angka sentinel.
+  const displayTokens = plan === 'pro' ? '∞' : tokens;
 
   const handleCashierClick = () => {
     if (onOpenCashier) {
@@ -80,7 +82,7 @@ export function MobileQuickDock({ tokens = 0, onOpenCashier }: MobileQuickDockPr
         >
           <div className="flex items-center gap-1">
             <Coins className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-            <span className="text-[11px] font-extrabold text-slate-900 dark:text-white font-mono">{tokens}</span>
+            <span className="text-[11px] font-extrabold text-slate-900 dark:text-white font-mono">{displayTokens}</span>
           </div>
           <span className="text-[9px] font-semibold text-slate-500 dark:text-slate-400">Kuota</span>
         </Link>

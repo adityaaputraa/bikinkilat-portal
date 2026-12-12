@@ -65,8 +65,10 @@ interface TransactionItem {
 }
 
 export default function UserDashboardPage() {
-  const { user, profile, tokens, refreshTokens, signOut, openAuthModal, isLoading } = useAuth();
+  const { user, profile, tokens, plan, refreshTokens, signOut, openAuthModal, isLoading } = useAuth();
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
+  // Tampilan kuota: Pro (remaining null → sentinel) WAJIB "Tanpa batas".
+  const quotaLabel = plan === 'pro' ? 'Tanpa batas' : `${tokens} Kuota`;
   const [quotaInfo, setQuotaInfo] = useState<{ planName: string | null; remaining: number | null } | null>(null);
   const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
   const [cancelMsg, setCancelMsg] = useState<string | null>(null);
@@ -82,8 +84,7 @@ export default function UserDashboardPage() {
   useEffect(() => {
     if (user?.id) {
       fetchTransactions(user.id);
-      fetchQuota();
-      fetchSubscription();
+      loadQuotaAndSubscription();
     }
   }, [user?.id]);
 
@@ -117,11 +118,20 @@ export default function UserDashboardPage() {
   const planLabelOf = (plan: 'free' | 'pass' | 'pro') =>
     plan === 'pass' ? 'Kilat Pass' : plan === 'pro' ? 'Kilat Pro' : 'Gratis';
 
-  const fetchQuota = async () => {
+  interface QuotaDetail {
+    planName: string | null;
+    remaining: number | null;
+    status: string | null;
+    trialEndsAt: string | null;
+    used: number | null;
+    granted: number | null;
+  }
+
+  const fetchQuota = async (): Promise<QuotaDetail | null> => {
     try {
       const token = await getAccessToken();
       const res = await fetch('/api/quota', token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
-      if (!res.ok) return;
+      if (!res.ok) return null;
       const data = await res.json();
       const remaining =
         typeof data?.remaining === 'number' ? data.remaining
@@ -135,25 +145,81 @@ export default function UserDashboardPage() {
         : typeof data?.package === 'string' ? data.package
         : typeof data?.quota?.plan === 'string' ? data.quota.plan
         : null;
+      const detail: QuotaDetail = {
+        planName,
+        remaining,
+        status: typeof data?.status === 'string' ? data.status : null,
+        trialEndsAt: typeof data?.trial_ends_at === 'string' ? data.trial_ends_at : null,
+        used: typeof data?.quota_used_this_period === 'number' ? data.quota_used_this_period : null,
+        granted:
+          typeof data?.quota_granted_this_period === 'number'
+            ? data.quota_granted_this_period
+            : null,
+      };
       setQuotaInfo({ planName, remaining });
+      return detail;
     } catch (e) {
       console.warn('Failed to load quota:', e);
+      return null;
     }
   };
 
-  const fetchSubscription = async () => {
+  // Perbaikan Bug 2: /api/subscriptions adalah sumber KEDUA. Bila endpoint
+  // itu gagal / tidak mengembalikan langganan padahal /api/quota (sumber
+  // tunggal kuota) menyatakan paket aktif/trial, seksi "Langganan Saya"
+  // JANGAN diam-diam jatuh ke "Gratis" — turunkan tampilan dari kuota.
+  const subscriptionFromQuota = (q: QuotaDetail): SubscriptionInfo => {
+    const plan = normalizePlan(q.planName);
+    const statusRaw = String(q.status || 'active').toLowerCase();
+    const isTrial = statusRaw === 'trialing' || !!q.trialEndsAt;
+    const trialDaysLeft = q.trialEndsAt
+      ? Math.max(0, Math.ceil((new Date(q.trialEndsAt).getTime() - Date.now()) / 86400000))
+      : null;
+    const trialRemaining =
+      q.granted !== null && q.used !== null
+        ? Math.max(0, q.granted - q.used)
+        : q.remaining;
+    return {
+      plan,
+      planLabel: planLabelOf(plan),
+      status: statusRaw,
+      statusLabel: isTrial
+        ? 'Trial'
+        : statusRaw === 'past_due' || statusRaw === 'expiring' || statusRaw === 'expired'
+        ? 'Akan berakhir'
+        : 'Aktif',
+      // Trial: akhir periode = akhir trial (dari gateway).
+      currentPeriodEnd: q.trialEndsAt,
+      trialEndsAt: q.trialEndsAt,
+      trialDaysLeft,
+      trialRemaining,
+      isPaid: plan !== 'free',
+      isActivePaid: plan !== 'free' && (statusRaw === 'active' || statusRaw === 'trialing'),
+      isTrial,
+      isCancelled: false,
+    };
+  };
+
+  const loadQuotaAndSubscription = async () => {
+    const [q, s] = await Promise.all([fetchQuota(), fetchSubscription()]);
+    if (q && normalizePlan(q.planName) !== 'free' && (!s || s.plan === 'free')) {
+      setSubscription(subscriptionFromQuota(q));
+    }
+  };
+
+  const fetchSubscription = async (): Promise<SubscriptionInfo | null> => {
     try {
       const token = await getAccessToken();
       const res = await fetch('/api/subscriptions', token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
       if (!res.ok) {
         setSubscription(null);
-        return;
+        return null;
       }
       const data = await res.json();
       const raw = data?.subscription ?? data?.data ?? data;
       if (!raw || typeof raw !== 'object') {
         setSubscription(null);
-        return;
+        return null;
       }
       const plan = normalizePlan(raw.plan ?? raw.plan_id ?? raw.package ?? raw.plan_name);
       const statusRaw = String(raw.status || (plan === 'free' ? 'active' : 'active')).toLowerCase();
@@ -180,7 +246,7 @@ export default function UserDashboardPage() {
               typeof raw.quota_used_this_period === 'number'
             ? Math.max(0, raw.quota_granted_this_period - raw.quota_used_this_period)
             : null;
-      setSubscription({
+      const parsed: SubscriptionInfo = {
         plan,
         planLabel: planLabelOf(plan),
         status: statusRaw,
@@ -193,10 +259,13 @@ export default function UserDashboardPage() {
         isActivePaid: plan !== 'free' && (statusRaw === 'active' || statusRaw === 'trialing') && !isCancelled,
         isTrial,
         isCancelled,
-      });
+      };
+      setSubscription(parsed);
+      return parsed;
     } catch (e) {
       console.warn('Failed to load subscription:', e);
       setSubscription(null);
+      return null;
     }
   };
 
@@ -237,8 +306,7 @@ export default function UserDashboardPage() {
   const handleManualRefresh = async () => {
     setIsRefreshing(true);
     await refreshTokens();
-    await fetchQuota();
-    await fetchSubscription();
+    await loadQuotaAndSubscription();
     if (user?.id) {
       await fetchTransactions(user.id);
     }
@@ -297,6 +365,14 @@ export default function UserDashboardPage() {
   const displayName = profile?.name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Pengguna BikinKilat';
   const displayEmail = profile?.email || user?.email || '';
   const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url;
+  // Nama paket tampilan: trial WAJIB "Trial Kilat Pass" (bukan "Gratis").
+  const displayPlanLabel = subscription
+    ? subscription.isTrial
+      ? `Trial ${subscription.planLabel}`
+      : subscription.planLabel
+    : quotaInfo?.planName
+      ? planLabelOf(normalizePlan(quotaInfo.planName))
+      : 'Gratis';
 
   if (isLoading) {
     return (
@@ -376,7 +452,7 @@ export default function UserDashboardPage() {
             {/* Live Quota Badge */}
             <div className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full text-slate-800 dark:text-white text-xs sm:text-sm font-bold shadow-xs">
               <Coins className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              <span>{tokens} Kuota</span>
+              <span>{quotaLabel}</span>
             </div>
 
             {/* Quick Quota Guide */}
@@ -508,12 +584,14 @@ export default function UserDashboardPage() {
                     ? quotaInfo.remaining === null
                       ? 'Tanpa batas'
                       : quotaInfo.remaining
-                    : tokens}
+                    : plan === 'pro'
+                      ? 'Tanpa batas'
+                      : tokens}
                 </span>
                 <span className="text-sm font-semibold text-indigo-200">Kuota</span>
               </div>
               <p className="text-xs font-bold text-indigo-200 mb-1">
-                Paket {subscription?.planLabel || (quotaInfo?.planName ? planLabelOf(normalizePlan(quotaInfo.planName)) : 'Gratis')}
+                Paket {displayPlanLabel}
               </p>
               <p className="text-[11px] text-slate-300 leading-relaxed font-normal">
                 Bisa digunakan di seluruh 9 layanan dokumen. Kuota gratis 5 Kuota terisi kembali setiap pukul 00:00 WIB.
@@ -541,7 +619,7 @@ export default function UserDashboardPage() {
                 <span>Langganan Saya</span>
               </div>
               <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                Paket {subscription?.planLabel || 'Gratis'}
+                Paket {displayPlanLabel}
               </h2>
             </div>
             <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold border self-start sm:self-auto ${
@@ -567,7 +645,7 @@ export default function UserDashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs mb-5">
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Paket</span>
-              <span className="font-bold text-slate-900 dark:text-white text-sm">{subscription?.planLabel || 'Gratis'}</span>
+              <span className="font-bold text-slate-900 dark:text-white text-sm">{displayPlanLabel}</span>
             </div>
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Berakhir</span>
@@ -586,7 +664,9 @@ export default function UserDashboardPage() {
                   ? quotaInfo.remaining === null
                     ? 'Tanpa batas'
                     : `${quotaInfo.remaining} kuota`
-                  : `${tokens} kuota`}
+                  : plan === 'pro'
+                    ? 'Tanpa batas'
+                    : `${tokens} kuota`}
               </span>
             </div>
           </div>
@@ -658,7 +738,7 @@ export default function UserDashboardPage() {
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Alokasi {tokens} kuota harian Anda otomatis tersinkronisasi di setiap studio di bawah ini.
+              Alokasi {plan === 'pro' ? 'kuota tanpa batas' : `${tokens} kuota`} Anda otomatis tersinkronisasi di setiap studio di bawah ini.
             </p>
           </div>
 
