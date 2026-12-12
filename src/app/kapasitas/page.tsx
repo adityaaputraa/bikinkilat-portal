@@ -111,17 +111,17 @@ export default function KapasitasPage() {
 
           <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-3 py-1 rounded-full">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Inisiatif Publik 100% Bebas Biaya (Rp 0)</span>
+            <span>5 Kuota Gratis Setiap Hari</span>
           </div>
         </div>
 
         {/* Minimal Header */}
         <div className="space-y-2">
           <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-            Pusat Panduan Kapasitas &amp; Kuota Layanan Publik
+            Panduan Kapasitas &amp; Kuota
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
-            Seluruh layanan pada ekosistem BikinKilat.web.id disediakan secara terbuka tanpa biaya bagi seluruh masyarakat Indonesia. Kami menerapkan kebijakan pemanfaatan wajar (fair-use policy) 20 kuota dokumen gratis per hari untuk menjamin keandalan dan keadilan akses bagi semua orang.
+            BikinKilat memakai sistem kuota agar layanan tetap cepat dan stabil untuk semua pengguna. Setiap dokumen yang dibuat memakai sejumlah kuota sesuai layanannya. Halaman ini menjelaskan cara kerja kuota dan cara mendapatkan kuota lebih banyak.
           </p>
         </div>
 
@@ -164,7 +164,7 @@ export default function KapasitasPage() {
                     Pembaruan Otomatis Setiap Malam (00:00 WIB)
                   </p>
                   <p className="text-indigo-900/80 dark:text-indigo-300/80 leading-relaxed">
-                    Setiap hari tepat pukul 00:00 WIB (Tengah Malam), sistem otomatis mengisi ulang alokasi akun Anda kembali menjadi <strong>20 kuota penuh</strong> tanpa dipungut biaya sepeser pun.
+                    Setiap hari tepat pukul 00:00 WIB (Tengah Malam), sistem otomatis mengisi ulang alokasi akun Anda kembali menjadi <strong>5 kuota</strong> tanpa dipungut biaya sepeser pun.
                   </p>
                 </div>
               </div>
@@ -173,7 +173,7 @@ export default function KapasitasPage() {
                 <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                   <div className="space-y-0.5 text-center sm:text-left">
                     <span className="text-amber-900 dark:text-amber-200 font-bold block">
-                      Aktifkan 20 Kuota Gratis Anda
+                      Aktifkan 5 Kuota Gratis Anda
                     </span>
                     <span className="text-amber-800/80 dark:text-amber-300/80 text-[11px] block">
                       Masuk dengan akun Google untuk mengaktifkan alokasi kuota harian.
@@ -200,10 +200,10 @@ export default function KapasitasPage() {
               <div className="space-y-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 <div>
                   <h3 className="font-bold text-slate-900 dark:text-white mb-1">
-                    Mengapa diberlakukan batas 20 kuota per hari?
+                    Mengapa diberlakukan batas 5 kuota per hari?
                   </h3>
                   <p>
-                    Sebagai inisiatif publik terbuka yang memproses perakitan berkas dokumen secara gratis, pembatasan 20 generasi per hari bertujuan mencegah eksploitasi oleh bot scraping otomatis serta menjamin stabilitas kecepatan pemrosesan dokumen bagi ribuan pendidik, pelajar, dan masyarakat umum lainnya.
+                    Sebagai layanan yang memproses dokumen untuk banyak pengguna, pembatasan 5 kuota gratis per hari bertujuan mencegah penyalahgunaan otomatis serta menjaga kecepatan pemrosesan bagi semua pengguna. Pengguna yang membutuhkan lebih banyak dapat berlangganan Kilat Pass atau Kilat Pro.
                   </p>
                 </div>
 
@@ -212,7 +212,7 @@ export default function KapasitasPage() {
                     Apakah ada biaya tersembunyi atau pembelian kuota?
                   </h3>
                   <p>
-                    <strong>Tidak ada.</strong> Layanan ini 100% bebas biaya layanan (Rp 0). Kami tidak menjual paket token, tidak memungut biaya langganan bulanan, dan tidak meminta pembayaran kartu kredit atau perbankan apa pun.
+                    Tidak ada biaya tersembunyi. Paket Gratis memberi 5 kuota setiap hari tanpa batas waktu. Kilat Pass (Rp 19.000/bulan) memberi 600 kuota/bulan tanpa watermark, dan Kilat Pro (Rp 49.000/bulan) memberi kuota tanpa batas dengan fair-use 2.000 kuota/bulan. Lihat halaman Kasir untuk berlangganan.
                   </p>
                 </div>
 
@@ -221,10 +221,26 @@ export default function KapasitasPage() {
                     Bagaimana jika kuota harian saya habis hari ini?
                   </h3>
                   <p>
-                    Anda cukup menunggu hingga pergantian hari pukul 00:00 WIB. Kuota akun Anda akan otomatis terisi penuh kembali menjadi 20 kuota siap pakai.
+                    Anda dapat menunggu hingga pergantian hari pukul 00:00 WIB saat kuota gratis terisi kembali menjadi 5 kuota, atau berlangganan Kilat Pass atau Kilat Pro untuk kuota lebih besar.
                   </p>
                 </div>
               </div>
+            </div>
+
+            {/* Butuh Kuota Lebih Banyak */}
+            <div className="p-6 rounded-3xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 shadow-sm space-y-2">
+              <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
+                Butuh kuota lebih banyak?
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Kilat Pass (Rp 19.000/bulan) memberi 600 kuota/bulan tanpa watermark. Kilat Pro (Rp 49.000/bulan) memberi kuota tanpa batas dengan fair-use 2.000 kuota/bulan. Lihat halaman Kasir untuk berlangganan.
+              </p>
+              <Link
+                href="/kasir"
+                className="inline-block px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition"
+              >
+                Lihat Paket di Kasir
+              </Link>
             </div>
           </div>
 
@@ -296,9 +312,9 @@ export default function KapasitasPage() {
               <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h3 className="text-xs font-bold text-slate-900 dark:text-white">100% Bebas Biaya Layanan</h3>
+              <h3 className="text-xs font-bold text-slate-900 dark:text-white">Gratis Setiap Hari, Upgrade Bila Butuh</h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Seluruh 9 sarana otomasi dokumen dapat digunakan cuma-cuma tanpa pungutan biaya, biaya berlangganan, atau tagihan.
+                Paket Gratis memberi 5 kuota setiap hari untuk semua layanan. Bila kebutuhan bertambah, Kilat Pass dan Kilat Pro tersedia tanpa kontrak jangka panjang.
               </p>
             </div>
 
@@ -308,7 +324,7 @@ export default function KapasitasPage() {
               </div>
               <h3 className="text-xs font-bold text-slate-900 dark:text-white">Format Asli Siap Edit</h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Unduhan langsung berupa berkas standar perkantoran (.docx, .pptx, .xlsx) tanpa pembatasan tanda air berbayar.
+                Unduhan langsung berupa berkas standar perkantoran (.docx, .pptx, .xlsx) ekspor tanpa watermark tersedia di paket berbayar.
               </p>
             </div>
 

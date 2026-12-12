@@ -1,24 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 
-const QRISPY_API_KEY = process.env.QRISPY_API_KEY || '';
-
-// Helper to cancel upstream QRIS on Qrispy if ID is known
-async function tryCancelQrispy(qrisId: string) {
-  try {
-    if (!qrisId || !QRISPY_API_KEY) return;
-    await fetch(`https://api.qrispy.id/api/payment/qris/${qrisId}/cancel`, {
-      method: 'POST',
-      headers: {
-        'X-API-TOKEN': QRISPY_API_KEY,
-        Accept: 'application/json',
-      },
-    });
-  } catch (e) {
-    console.warn('Gagal membatalkan QRIS di gateway upstream:', e);
-  }
-}
-
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -61,8 +43,6 @@ export async function GET(request: Request) {
         package_name: cleanPackageName,
         raw_package_name: tx.package_name,
         qris_id: qrisId,
-        qris_image_url: qrisId ? `https://api.qrispy.id/api/public/qris/${qrisId}/image` : null,
-        checkout_url: qrisId ? `https://qrispy.id/payment/${qrisId}` : null,
       };
     });
 
@@ -100,9 +80,6 @@ export async function PATCH(request: Request) {
     }
 
     // Extract QRIS ID if present
-    const qrisMatch = existing.package_name?.match(/\[QRIS:([^\]]+)\]/);
-    const qrisId = qrisMatch ? qrisMatch[1] : null;
-
     if (action === 'delete') {
       // Permanently remove transaction
       const { error: delErr } = await supabaseAdmin
@@ -113,10 +90,6 @@ export async function PATCH(request: Request) {
 
       if (delErr) {
         return NextResponse.json({ success: false, error: delErr.message }, { status: 500 });
-      }
-
-      if (qrisId && existing.status === 'pending') {
-        await tryCancelQrispy(qrisId);
       }
 
       return NextResponse.json({
@@ -134,10 +107,6 @@ export async function PATCH(request: Request) {
 
     if (updErr) {
       return NextResponse.json({ success: false, error: updErr.message }, { status: 500 });
-    }
-
-    if (qrisId) {
-      await tryCancelQrispy(qrisId);
     }
 
     return NextResponse.json({
@@ -177,10 +146,6 @@ export async function DELETE(request: Request) {
       );
     }
 
-    // Extract QRIS ID if present
-    const qrisMatch = existing.package_name?.match(/\[QRIS:([^\]]+)\]/);
-    const qrisId = qrisMatch ? qrisMatch[1] : null;
-
     const { error: delErr } = await supabaseAdmin
       .from('transactions')
       .delete()
@@ -189,10 +154,6 @@ export async function DELETE(request: Request) {
 
     if (delErr) {
       return NextResponse.json({ success: false, error: delErr.message }, { status: 500 });
-    }
-
-    if (qrisId && existing.status === 'pending') {
-      await tryCancelQrispy(qrisId);
     }
 
     return NextResponse.json({

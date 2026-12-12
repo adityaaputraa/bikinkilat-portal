@@ -26,13 +26,29 @@ import {
   X
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
-import { CashierModal } from '@/components/CashierModal';
+import { UpgradeModal } from '@/components/UpgradeModal';
+import { supabase } from '@/lib/supabase';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Footer } from '@/components/Footer';
 import { BrandLogo } from '@/components/BrandLogo';
 import { AccountSecuritySection } from '@/components/AccountSecuritySection';
 import { PersonalAccessTokenSection } from '@/components/PersonalAccessTokenSection';
 import { DOCUMENT_COST_BREAKDOWN } from '@/lib/ecosystem';
+
+interface SubscriptionInfo {
+  plan: 'free' | 'pass' | 'pro';
+  planLabel: string;
+  status: string;
+  statusLabel: string;
+  currentPeriodEnd: string | null;
+  trialEndsAt: string | null;
+  trialDaysLeft: number | null;
+  trialRemaining: number | null;
+  isPaid: boolean;
+  isActivePaid: boolean;
+  isTrial: boolean;
+  isCancelled: boolean;
+}
 
 interface TransactionItem {
   id: string;
@@ -49,8 +65,12 @@ interface TransactionItem {
 }
 
 export default function UserDashboardPage() {
-  const { user, profile, tokens, setTokens, refreshTokens, signOut, openAuthModal, isLoading } = useAuth();
-  const [isCashierOpen, setIsCashierOpen] = useState(false);
+  const { user, profile, tokens, refreshTokens, signOut, openAuthModal, isLoading } = useAuth();
+  const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
+  const [quotaInfo, setQuotaInfo] = useState<{ planName: string | null; remaining: number | null } | null>(null);
+  const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
+  const [cancelMsg, setCancelMsg] = useState<string | null>(null);
+  const [isCancellingSub, setIsCancellingSub] = useState(false);
   const [transactions, setTransactions] = useState<TransactionItem[]>([]);
   const [isLoadingTx, setIsLoadingTx] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -62,6 +82,8 @@ export default function UserDashboardPage() {
   useEffect(() => {
     if (user?.id) {
       fetchTransactions(user.id);
+      fetchQuota();
+      fetchSubscription();
     }
   }, [user?.id]);
 
@@ -80,9 +102,143 @@ export default function UserDashboardPage() {
     }
   };
 
+  const getAccessToken = async () => {
+    const { data: sessionData } = await supabase.auth.getSession();
+    return sessionData?.session?.access_token || null;
+  };
+
+  const normalizePlan = (raw: any): 'free' | 'pass' | 'pro' => {
+    const v = String(raw || '').toLowerCase();
+    if (v.includes('pro')) return 'pro';
+    if (v.includes('pass')) return 'pass';
+    return 'free';
+  };
+
+  const planLabelOf = (plan: 'free' | 'pass' | 'pro') =>
+    plan === 'pass' ? 'Kilat Pass' : plan === 'pro' ? 'Kilat Pro' : 'Gratis';
+
+  const fetchQuota = async () => {
+    try {
+      const token = await getAccessToken();
+      const res = await fetch('/api/quota', token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
+      if (!res.ok) return;
+      const data = await res.json();
+      const remaining =
+        typeof data?.remaining === 'number' ? data.remaining
+        : typeof data?.quota?.remaining === 'number' ? data.quota.remaining
+        : typeof data?.balance === 'number' ? data.balance
+        : typeof data?.tokens === 'number' ? data.tokens
+        : null;
+      const planName =
+        typeof data?.plan_name === 'string' ? data.plan_name
+        : typeof data?.plan === 'string' ? data.plan
+        : typeof data?.package === 'string' ? data.package
+        : typeof data?.quota?.plan === 'string' ? data.quota.plan
+        : null;
+      setQuotaInfo({ planName, remaining });
+    } catch (e) {
+      console.warn('Failed to load quota:', e);
+    }
+  };
+
+  const fetchSubscription = async () => {
+    try {
+      const token = await getAccessToken();
+      const res = await fetch('/api/subscriptions', token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
+      if (!res.ok) {
+        setSubscription(null);
+        return;
+      }
+      const data = await res.json();
+      const raw = data?.subscription ?? data?.data ?? data;
+      if (!raw || typeof raw !== 'object') {
+        setSubscription(null);
+        return;
+      }
+      const plan = normalizePlan(raw.plan ?? raw.plan_id ?? raw.package ?? raw.plan_name);
+      const statusRaw = String(raw.status || (plan === 'free' ? 'active' : 'active')).toLowerCase();
+      const cancelAtPeriodEnd =
+        raw.cancel_at_period_end === true || raw.cancelled === true || !!raw.cancelled_at;
+      const isTrial = statusRaw === 'trialing' || !!raw.trial_ends_at || !!raw.trialEndsAt;
+      const isCancelled = statusRaw === 'cancelled' || statusRaw === 'canceled' || cancelAtPeriodEnd;
+      const statusLabel = isTrial
+        ? 'Trial'
+        : isCancelled
+        ? 'Dibatalkan'
+        : statusRaw === 'past_due' || statusRaw === 'expiring' || statusRaw === 'expired'
+        ? 'Akan berakhir'
+        : 'Aktif';
+      const trialEndsAt: string | null = raw.trial_ends_at || raw.trialEndsAt || null;
+      const trialDaysLeft = trialEndsAt
+        ? Math.max(0, Math.ceil((new Date(trialEndsAt).getTime() - Date.now()) / 86400000))
+        : null;
+      const q = raw.quota || raw.trial_quota || null;
+      const trialRemaining =
+        q && typeof q.granted === 'number' && typeof q.used === 'number'
+          ? Math.max(0, q.granted - q.used)
+          : typeof raw.quota_granted_this_period === 'number' &&
+              typeof raw.quota_used_this_period === 'number'
+            ? Math.max(0, raw.quota_granted_this_period - raw.quota_used_this_period)
+            : null;
+      setSubscription({
+        plan,
+        planLabel: planLabelOf(plan),
+        status: statusRaw,
+        statusLabel,
+        currentPeriodEnd: raw.current_period_end || raw.currentPeriodEnd || raw.expires_at || null,
+        trialEndsAt,
+        trialDaysLeft,
+        trialRemaining,
+        isPaid: plan !== 'free',
+        isActivePaid: plan !== 'free' && (statusRaw === 'active' || statusRaw === 'trialing') && !isCancelled,
+        isTrial,
+        isCancelled,
+      });
+    } catch (e) {
+      console.warn('Failed to load subscription:', e);
+      setSubscription(null);
+    }
+  };
+
+  const formatDateId = (iso: string | null | undefined) =>
+    iso
+      ? new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+      : '—';
+
+  const handleCancelSubscription = async () => {
+    if (!window.confirm('Apakah Anda yakin ingin membatalkan langganan? Paket tetap aktif sampai akhir periode berjalan.')) return;
+    setIsCancellingSub(true);
+    setCancelMsg(null);
+    try {
+      const token = await getAccessToken();
+      const res = await fetch('/api/subscriptions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ action: 'cancel' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data?.error || 'Gagal membatalkan langganan.');
+        return;
+      }
+      await fetchSubscription();
+      const endDate = formatDateId(subscription?.currentPeriodEnd || data?.current_period_end || data?.subscription?.current_period_end);
+      setCancelMsg(`Langganan dibatalkan. Paket tetap aktif sampai ${endDate}. Tidak ada perpanjangan berikutnya.`);
+    } catch (e: any) {
+      alert(e?.message || 'Terjadi gangguan jaringan.');
+    } finally {
+      setIsCancellingSub(false);
+    }
+  };
+
   const handleManualRefresh = async () => {
     setIsRefreshing(true);
     await refreshTokens();
+    await fetchQuota();
+    await fetchSubscription();
     if (user?.id) {
       await fetchTransactions(user.id);
     }
@@ -129,14 +285,6 @@ export default function UserDashboardPage() {
     navigator.clipboard.writeText(user.id);
     setCopiedId(true);
     setTimeout(() => setCopiedId(false), 2000);
-  };
-
-  const handlePaymentSuccess = (addedTokens: number) => {
-    setTokens((prev) => prev + addedTokens);
-    if (user?.id) {
-      fetchTransactions(user.id);
-    }
-    refreshTokens();
   };
 
   const handleAccountDeleted = async () => {
@@ -189,7 +337,7 @@ export default function UserDashboardPage() {
               Akses Dashboard Pengguna
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-              Silakan masuk dengan akun Google atau Email Anda untuk mengelola saldo token, membuka studio 9 subdomain, dan melihat riwayat faktur transaksi resmi Anda.
+              Silakan masuk dengan akun Google atau Email Anda untuk mengelola saldo kuota dan langganan, membuka studio 9 subdomain, dan melihat riwayat pembayaran Anda.
             </p>
           </div>
 
@@ -233,11 +381,11 @@ export default function UserDashboardPage() {
 
             {/* Quick Quota Guide */}
             <button
-              onClick={() => setIsCashierOpen(true)}
+              onClick={() => setIsUpgradeOpen(true)}
               className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Panduan Kuota</span>
+              <span>Lihat Paket</span>
             </button>
 
             {/* Global Theme Toggle */}
@@ -356,12 +504,19 @@ export default function UserDashboardPage() {
               <div className="flex items-baseline gap-2 mb-2">
                 <Coins className="w-8 h-8 text-amber-400 fill-amber-400 shrink-0" />
                 <span className="text-4xl sm:text-5xl font-black tracking-tight">
-                  {tokens}
+                  {quotaInfo !== null
+                    ? quotaInfo.remaining === null
+                      ? 'Tanpa batas'
+                      : quotaInfo.remaining
+                    : tokens}
                 </span>
                 <span className="text-sm font-semibold text-indigo-200">Kuota</span>
               </div>
+              <p className="text-xs font-bold text-indigo-200 mb-1">
+                Paket {subscription?.planLabel || (quotaInfo?.planName ? planLabelOf(normalizePlan(quotaInfo.planName)) : 'Gratis')}
+              </p>
               <p className="text-[11px] text-slate-300 leading-relaxed font-normal">
-                Bisa digunakan di seluruh 9 layanan dokumen. Otomatis reset 20 kuota setiap pukul 00:00 WIB tanpa biaya.
+                Bisa digunakan di seluruh 9 layanan dokumen. Kuota gratis 5 Kuota terisi kembali setiap pukul 00:00 WIB.
               </p>
             </div>
 
@@ -376,6 +531,119 @@ export default function UserDashboardPage() {
             </div>
           </div>
         </div>
+
+        {/* Langganan Saya */}
+        <section className="bg-white dark:bg-slate-900/90 rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-[0_4px_20px_rgba(15,23,42,0.02)] transition-colors">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold text-xs uppercase tracking-wider mb-1">
+                <Sparkles className="w-4 h-4" />
+                <span>Langganan Saya</span>
+              </div>
+              <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                Paket {subscription?.planLabel || 'Gratis'}
+              </h2>
+            </div>
+            <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold border self-start sm:self-auto ${
+              subscription?.statusLabel === 'Aktif'
+                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                : subscription?.statusLabel === 'Trial'
+                ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+            }`}>
+              {subscription?.statusLabel || 'Aktif'}
+            </span>
+          </div>
+
+          {cancelMsg && (
+            <div className="mb-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center justify-between gap-3">
+              <span>{cancelMsg}</span>
+              <button type="button" onClick={() => setCancelMsg(null)} className="underline text-xs shrink-0">
+                Tutup
+              </button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs mb-5">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Paket</span>
+              <span className="font-bold text-slate-900 dark:text-white text-sm">{subscription?.planLabel || 'Gratis'}</span>
+            </div>
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Berakhir</span>
+              <span className="font-bold text-slate-900 dark:text-white text-sm">
+                {subscription?.isPaid ? formatDateId(subscription.currentPeriodEnd) : '—'}
+              </span>
+            </div>
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                {subscription?.isTrial ? 'Sisa Trial' : 'Sisa Kuota'}
+              </span>
+              <span className="font-bold text-slate-900 dark:text-white text-sm">
+                {subscription?.isTrial
+                  ? `${subscription.trialDaysLeft ?? '—'} hari${subscription.trialRemaining !== null ? ` • ${subscription.trialRemaining} kuota` : ''}`
+                  : quotaInfo !== null
+                  ? quotaInfo.remaining === null
+                    ? 'Tanpa batas'
+                    : `${quotaInfo.remaining} kuota`
+                  : `${tokens} kuota`}
+              </span>
+            </div>
+          </div>
+
+          {subscription?.isTrial && (
+            <div className="mb-5 p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <p className="text-xs text-indigo-900 dark:text-indigo-200 font-semibold text-center sm:text-left">
+                Tingkatkan sebelum trial berakhir — {subscription.trialDaysLeft ?? '—'} hari lagi.
+              </p>
+              <Link
+                href="/kasir"
+                className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition shrink-0"
+              >
+                Tingkatkan Sekarang
+              </Link>
+            </div>
+          )}
+
+          {(!subscription || subscription.plan === 'free') && (
+            <div className="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Link
+                href="/kasir?plan=pass"
+                className="p-4 rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition text-center"
+              >
+                <span className="block font-bold text-slate-900 dark:text-white text-sm">Langganan Kilat Pass — Rp 19.000/bulan</span>
+                <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">600 kuota/bulan, tanpa watermark</span>
+              </Link>
+              <Link
+                href="/kasir?plan=pro"
+                className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-center"
+              >
+                <span className="block font-bold text-slate-900 dark:text-white text-sm">Kilat Pro — Rp 49.000/bulan</span>
+                <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Kuota tanpa batas, fair-use 2.000 kuota/bulan</span>
+              </Link>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/kasir"
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-2"
+            >
+              <span>Lihat Paket &amp; Upgrade</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            {subscription?.isActivePaid && (
+              <button
+                type="button"
+                onClick={handleCancelSubscription}
+                disabled={isCancellingSub}
+                className="px-5 py-2.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-rose-700 dark:text-rose-300 font-bold text-xs transition disabled:opacity-50"
+              >
+                {isCancellingSub ? 'Membatalkan...' : 'Batalkan Langganan'}
+              </button>
+            )}
+          </div>
+        </section>
 
         {/* 9 Subdomain Micro-SaaS Launcher */}
         <section className="space-y-4">
@@ -608,7 +876,7 @@ export default function UserDashboardPage() {
               <FileText className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
               <p className="font-bold text-slate-800 dark:text-slate-200 text-sm">Status Layanan Publik Aktif</p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto mb-4">
-                Layanan ini beroperasi 100% bebas biaya layanan (Rp 0). Anda mendapatkan alokasi 20 kuota dokumen gratis setiap hari yang otomatis terisi penuh setiap pukul 00:00 WIB.
+                Paket Gratis memberi 5 kuota setiap hari. Riwayat pembayaran langganan Anda akan tampil di sini setelah berlangganan.
               </p>
               <Link
                 href="/kapasitas"
@@ -645,11 +913,10 @@ export default function UserDashboardPage() {
 
       <Footer />
 
-      {/* Cashier Modal */}
-      <CashierModal
-        isOpen={isCashierOpen}
-        onClose={() => setIsCashierOpen(false)}
-        onPaymentSuccess={handlePaymentSuccess}
+      {/* Upgrade Modal */}
+      <UpgradeModal
+        isOpen={isUpgradeOpen}
+        onClose={() => setIsUpgradeOpen(false)}
       />
     </div>
   );

@@ -111,7 +111,7 @@ const TRANSPARENCY_FAQS = [
   },
   {
     q: '3. Berapa lama data saya disimpan di sistem BikinKilat?',
-    a: 'Data akun profil dan saldo token disimpan selama akun Anda aktif. Catatan transaksi pembayaran QRIS disimpan maksimal 5 tahun sesuai regulasi akuntansi keuangan perbankan. Sementara itu, teks isi dokumen diproses secara ephemeral di memori RAM dan dibersihkan dalam waktu 1 jam. Berkas foto wajah di studio pasfoto langsung dihapus segera setelah berkas luaran diunduh (maksimal 24 jam).',
+    a: 'Data akun profil dan saldo kuota disimpan selama akun Anda aktif. Riwayat pembayaran & langganan disimpan maksimal 5 tahun sesuai regulasi akuntansi keuangan perbankan. Sementara itu, teks isi dokumen diproses secara ephemeral di memori RAM dan dibersihkan dalam waktu 1 jam. Berkas foto wajah di studio pasfoto langsung dihapus segera setelah berkas luaran diunduh (maksimal 24 jam).',
   },
   {
     q: '4. Bagaimana cara saya menghapus data atau menutup akun saya?',
@@ -189,9 +189,9 @@ export default function TransparencyPage() {
 
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
               <span className="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">Prinsip 3</span>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-1">Jaminan Token Utuh</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-1">Jaminan Kuota</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Jika proses rendering gagal atau berkas rusak, token Anda diganti 100% tanpa potongan.
+                Jika proses rendering gagal atau berkas rusak, kuota Anda diganti 100% tanpa potongan.
               </p>
             </div>
           </div>
@@ -283,7 +283,7 @@ export default function TransparencyPage() {
               </div>
               <h4 className="text-xs font-bold text-slate-900 dark:text-white">Data Profil &amp; Akun</h4>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Nama, email, dan saldo token disimpan aman selama akun aktif. Dihapus permanen saat Anda mengajukan penutupan akun.
+                Nama, email, dan saldo kuota disimpan aman selama akun aktif. Dihapus permanen saat Anda mengajukan penutupan akun.
               </p>
               <span className="text-[10px] font-black uppercase text-indigo-600 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded inline-block">
                 Selama Akun Aktif
@@ -294,7 +294,7 @@ export default function TransparencyPage() {
               <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 flex items-center justify-center text-emerald-600 font-bold text-xs">
                 2
               </div>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white">Riwayat Transaksi QRIS</h4>
+              <h4 className="text-xs font-bold text-slate-900 dark:text-white">Riwayat Pembayaran & Langganan</h4>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                 Nominal pembayaran dan stempel waktu disimpan untuk kebutuhan audit pembukuan keuangan perbankan berizin Bank Indonesia.
               </p>
@@ -331,7 +331,7 @@ export default function TransparencyPage() {
           </div>
         </section>
 
-        {/* SECTION 3: TABEL TRANSPARANSI BIAYA TOKEN PER DOKUMEN */}
+        {/* SECTION 3: TABEL TRANSPARANSI BIAYA KUOTA PER DOKUMEN */}
         <section className="space-y-6">
           <div className="space-y-1">
             <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
@@ -341,7 +341,7 @@ export default function TransparencyPage() {
               Tabel Alokasi Kuota Dokumen
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Berikut rincian alokasi pemanfaatan wajar (fair-use) untuk setiap layanan. Seluruh layanan dapat diakses 100% bebas biaya dengan 20 kuota harian gratis:
+              Berikut rincian alokasi pemanfaatan wajar (fair-use) untuk setiap layanan. Paket Gratis memberi 5 kuota gratis setiap hari untuk semua layanan. Paket berbayar memberi kuota lebih besar:
             </p>
           </div>
 

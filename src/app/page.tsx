@@ -93,7 +93,7 @@ export default function PortalHomePage() {
 
     const cost = Number(service.token_cost) || 0;
     if (tokens < cost) {
-      alert(`Alokasi kuota harian akun Anda (${tokens} Kuota) telah mencapai batas wajar untuk membuka layanan ini (${cost} Kuota). Kuota otomatis terisi penuh kembali menjadi 20 Kuota setiap malam pukul 00:00 WIB.`);
+      alert(`Alokasi kuota harian akun Anda (${tokens} Kuota) telah mencapai batas wajar untuk membuka layanan ini (${cost} Kuota). Kuota gratis 5 Kuota terisi kembali setiap pukul 00:00 WIB. Butuh lebih banyak? Lihat paket di halaman Kasir.`);
       window.location.href = '/kapasitas';
       return;
     }
@@ -151,36 +151,44 @@ export default function PortalHomePage() {
 
   const faqs = [
     {
-      q: 'Apakah benar seluruh 9 layanan dapat digunakan dengan 20 kuota gratis setiap hari?',
-      a: 'Ya, benar 100%. Setiap pengguna yang masuk menggunakan akun resmi Google terdaftar otomatis menerima 20 alokasi kuota harian. Kuota ini berlaku di seluruh 9 subdomain (Slide, Modul, CV, RAB, Surat, Waris, Proposal, PasFoto, dan Portal) tanpa ada kewajiban biaya langganan bulanan maupun komitmen berbayar apapun.',
+      q: 'Apakah BikinKilat masih gratis?',
+      a: 'Ya. Paket Gratis memberi 5 kuota setiap hari untuk semua layanan, tanpa batas waktu. Paket berbayar tersedia bagi yang membutuhkan kuota lebih besar, ekspor tanpa watermark, dan prioritas pemrosesan.',
     },
     {
-      q: 'Apakah file dokumen hasil unduhan benar-benar bisa diedit di Microsoft Office, Google Docs, atau HP?',
-      a: 'Ya. Seluruh berkas yang dihasilkan adalah format dokumen standar industri terbuka (.pptx widescreen 16:9, .docx Word berstruktur naskah, .xlsx Excel lengkap dengan formula kalkulasi aktif, serta .pdf resolusi tinggi). Dokumen bukan berupa tangkapan layar atau gambar statis, sehingga Anda bebas mengedit jenis huruf, menambahkan logo institusi, atau mengubah angka pada komputer (Windows/Mac) maupun aplikasi ponsel cerdas (Android/iOS).',
+      q: 'Apa itu kuota?',
+      a: 'Kuota adalah satuan pemakaian untuk membuat dokumen. Setiap layanan memakai jumlah kuota yang berbeda: Slide 2, Modul 2, CV 1, RAB 2, Surat 2, Waris 1, Proposal 2, PasFoto 1. Kuota gratis direset setiap hari pukul 00:00 WIB dan tidak diakumulasi.',
     },
     {
-      q: 'Bagaimana keamanan data dan kerahasiaan naskah dokumen yang saya buat di BikinKilat?',
-      a: 'Keamanan dan privasi naskah Anda adalah prioritas utama. Seluruh transmisi jaringan dienkripsi menggunakan protokol TLS 1.3 standar perbankan nasional. Pemrosesan data berlangsung pada memori kerja real-time dan langsung dikirimkan ke peramban Anda. Kami tidak menyimpan draf naskah sensitif Anda secara permanen dan tidak pernah menjual atau membagikan konten dokumen Anda kepada pihak ketiga.',
+      q: 'Apa bedanya Kilat Pass dan Kilat Pro?',
+      a: 'Kilat Pass (Rp 19.000/bulan) memberi 600 kuota/bulan tanpa watermark. Kilat Pro (Rp 49.000/bulan) memberi kuota tanpa batas dengan fair-use 2.000 kuota/bulan, prioritas tertinggi, dan akses API. Keduanya termasuk dukungan prioritas.',
     },
     {
-      q: 'Mengapa format Resume BikinKilat terbukti lebih efektif menembus ATS dibanding template grafis umum?',
-      a: 'Template resume grafis umum (seperti format kanvas grafis dua kolom) sering menggunakan tabel bersarang, ikon raster, dan kotak teks mengambang yang membingungkan algoritma Applicant Tracking System (ATS) perusahaan besar. Format CV BikinKilat dirancang secara ketat mengikuti standar single-column internasional dengan hierarki judul semantik, urutan kronologis teruji, dan penataan kata kunci relevan sehingga dapat diekstrak 100% mulus oleh parser HRD.',
+      q: 'Bagaimana cara membayar?',
+      a: 'Pilih paket di halaman Kasir, lalu bayar dengan QRIS — pindai kode QR dengan aplikasi pembayaran apa pun. Setelah pembayaran terkonfirmasi, paket langsung aktif selama 30 hari. Pembayaran dengan kartu dan GoPay akan tersedia menyusul.',
     },
     {
-      q: 'Apakah modul ajar dan RPP yang dihasilkan sudah selaras dengan regulasi Kurikulum Merdeka Kemendikbud?',
-      a: 'Ya. Modul ajar yang dirakit melalui modul.bikinkilat.web.id disusun mengacu pada Kepmendikbudristek Standar Proses Kurikulum Merdeka. Struktur modul memuat Komponen Inti lengkap: Alur Tujuan Pembelajaran (ATP), dimensi Profil Pelajar Pancasila, asesmen diagnostik & formatif berbasis rubrik, lembar kerja peserta didik (LKPD), serta rangkuman kisi-kisi soal evaluasi HOTS (Higher Order Thinking Skills).',
+      q: 'Apakah ada uji coba gratis?',
+      a: 'Ada. Pengguna baru mendapat 7 hari Kilat Pass gratis, sekali saja, tanpa kartu. Setelah 7 hari, akun kembali ke paket Gratis bila tidak berlangganan. Tidak ada tagihan otomatis dari uji coba.',
     },
     {
-      q: 'Bagaimana akurasi matematis kalkulator RAB SNI dan perhitungan Faraidh Waris Islam?',
-      a: 'Kalkulator RAB mengintegrasikan simulasi koefisien Analisis Harga Satuan Pekerjaan (AHSP) standar SNI yang memisahkan komponen bahan, upah tukang, dan peralatan dengan formula hitung volume otomatis di file Excel (.xlsx). Sementara kalkulator Waris Islam berpedoman pada fiqih mawaris dan Kompilasi Hukum Islam (KHI) Buku II, dengan verifikasi otomatis porsi dzawil furudh, sisa ashabah, serta mekanisme penyesuaian aul dan rad bila ada.',
+      q: 'Apa yang terjadi kalau langganan saya habis?',
+      a: 'Akun otomatis kembali ke paket Gratis (5 kuota/hari). Sisa kuota paket yang belum terpakai tidak dapat dipindahkan ke bulan berikutnya. Semua dokumen yang sudah dibuat tetap tersimpan dan dapat dibuka serta diunduh. Pengingat perpanjangan dikirim melalui email H-3 dan H-1 sebelum langganan berakhir.',
     },
     {
-      q: 'Bagaimana cara kerja 1 akun terpadu untuk mengakses seluruh 9 layanan ekosistem?',
-      a: 'Ekosistem BikinKilat menggunakan arsitektur Single Sign-On (SSO) terpadu. Ketika Anda masuk di portal utama bikinkilat.web.id, sesi terenkripsi dan saldo kuota harian Anda langsung tersinkronisasi otomatis ke seluruh subdomain (seperti slide.bikinkilat.web.id, cv.bikinkilat.web.id, dsb.) secara seamless tanpa perlu membuat banyak akun atau mengingat kata sandi terpisah.',
+      q: 'Apakah dokumen saya aman kalau saya berhenti berlangganan?',
+      a: 'Aman. Dokumen tetap tersimpan di akun Anda dan dapat dibuka serta diunduh kapan saja. Yang berubah hanya kuota pembuatan dokumen baru, yang mengikuti paket Gratis.',
     },
     {
-      q: 'Apa yang terjadi jika 20 kuota harian saya habis sebelum hari berakhir?',
-      a: 'Alokasi kuota Anda akan diperbarui kembali menjadi 20 kuota secara otomatis setiap tengah malam tepat pukul 00:00 WIB tanpa pungutan biaya apapun. Seluruh layanan dapat dimanfaatkan sepenuhnya secara gratis setiap harinya untuk mendukung kebutuhan administrasi dan produktivitas Anda.',
+      q: 'Bisakah saya membatalkan langganan?',
+      a: 'Bisa, kapan saja dari dashboard. Paket tetap aktif sampai akhir periode berjalan, lalu tidak diperpanjang. Untuk pembayaran QRIS memang tidak ada perpanjangan otomatis — perpanjangan dilakukan dengan pembayaran baru.',
+    },
+    {
+      q: 'Apakah ada pengembalian dana?',
+      a: 'Pembayaran yang sudah dikonfirmasi dan paketnya sudah aktif tidak dapat dikembalikan. Bila paket tidak aktif karena kesalahan sistem, hubungi dukungan melalui email — setiap laporan diperiksa satu per satu dan ditindaklanjuti.',
+    },
+    {
+      q: 'Apakah saya perlu menginstal aplikasi?',
+      a: 'Tidak. Semua layanan berjalan langsung di browser — di komputer maupun ponsel. Cukup daftar, masuk, dan mulai membuat dokumen.',
     },
   ];
 
@@ -201,7 +209,7 @@ export default function PortalHomePage() {
               <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white font-mono text-[11px] font-bold">
                 v2.8
               </span>
-              <span>Ekosistem Terpadu 9 Layanan • 20 Kuota Harian Otomatis</span>
+              <span>9 Layanan Terpadu • 5 Kuota Gratis Setiap Hari</span>
               <span className="text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform font-semibold">
                 &rarr;
               </span>
@@ -209,26 +217,23 @@ export default function PortalHomePage() {
 
             {/* Main Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.12]">
-              Susun Dokumen &amp; Presentasi Standar Nasional{' '}
-              <span className="text-indigo-600 dark:text-indigo-400">
-                dalam Hitungan Detik
-              </span>
+              Dokumen dan presentasi selesai dalam hitungan menit.
             </h1>
 
             {/* Subheadline: Deep Contextual Explanation */}
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed font-normal max-w-2xl mx-auto">
-              Akses 9 platform otomasi cerdas berstandar tata naskah resmi Indonesia: slide presentasi PPTX 16:9, modul ajar Kurikulum Merdeka, resume ATS, kalkulator RAB SNI, hingga instrumen hukum perdata. Dilengkapi 1 akun terpadu dengan 20 alokasi kuota harian otomatis tiap malam.
+              BikinKilat mengotomasi pembuatan slide, modul ajar, CV, RAB, surat, perhitungan waris, proposal, dan pas foto — langsung dari browser, tanpa instalasi.
             </p>
 
             {/* Primary Action Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <a
-                href="#layanan"
+              <Link
+                href="/auth"
                 className="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 active:bg-indigo-800 text-white font-bold text-sm shadow-xs transition-all duration-150 flex items-center gap-2 group"
               >
-                <span>Jelajahi 9 Layanan Utama</span>
+                <span>Mulai Gratis</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-              </a>
+              </Link>
 
               {user ? (
                 <Link
@@ -240,11 +245,11 @@ export default function PortalHomePage() {
                 </Link>
               ) : (
                 <Link
-                  href="/auth"
+                  href="/kasir"
                   className="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 active:scale-95 active:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-200 text-slate-800 border border-slate-200/90 dark:border-slate-800 font-bold text-sm shadow-2xs transition-all duration-150 flex items-center gap-2"
                 >
                   <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500" />
-                  <span>Masuk &amp; Aktifkan 20 Kuota</span>
+                  <span>Lihat Paket</span>
                 </Link>
               )}
             </div>
@@ -253,19 +258,19 @@ export default function PortalHomePage() {
             <div className="pt-2 flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-xs text-slate-500 dark:text-slate-400 font-medium">
               <span className="flex items-center gap-1.5">
                 <Check className="w-4 h-4 text-emerald-500" />
-                <span>Format Asli .pptx, .docx, .xlsx</span>
+                <span>9 layanan terpadu</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <Check className="w-4 h-4 text-emerald-500" />
-                <span>Kepatuhan Standar Regulasi RI</span>
+                <span>5 kuota gratis setiap hari</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <Check className="w-4 h-4 text-emerald-500" />
-                <span>20 Kuota Otomatis Setiap Hari</span>
+                <span>Tanpa instalasi</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <Check className="w-4 h-4 text-emerald-500" />
-                <span>Pemrosesan Sub-2 Detik</span>
+                <span>Bayar dengan QRIS</span>
               </span>
             </div>
 
@@ -279,15 +284,15 @@ export default function PortalHomePage() {
               </div>
               <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
                 <div className="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400 font-mono">
-                  20 Kuota
+                  5 Kuota
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Alokasi Harian Otomatis</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Gratis Setiap Hari</div>
               </div>
               <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
                 <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">
-                  Rp 0
+                  Rp 19 rb
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Semua Kasir Dinonaktifkan</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Kilat Pass per Bulan</div>
               </div>
               <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
                 <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-mono">
@@ -544,7 +549,7 @@ export default function PortalHomePage() {
                     Rp 50.000 - Rp 350.000 per naskah atau biaya langganan bulanan mahal.
                   </td>
                   <td className="py-4 px-6 font-bold text-emerald-600 dark:text-emerald-400 bg-indigo-50/30 dark:bg-indigo-950/20">
-                    Rp 0 (20 Alokasi Kuota Harian Otomatis)
+                    Rp 0 (5 Kuota Gratis Setiap Hari)
                   </td>
                 </tr>
                 <tr className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
@@ -613,7 +618,7 @@ export default function PortalHomePage() {
                 <span>Tarif: 1 Kuota per Akses Masuk</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Setiap kali membuka layanan modular tambahan, kuota harian akun Anda terpotong <strong>1 Kuota</strong>. Kuota otomatis terisi kembali 20 Kuota setiap malam pukul 00:00 WIB.
+                Setiap kali membuka layanan modular tambahan, kuota harian akun Anda terpotong <strong>1 Kuota</strong>. Kuota gratis terisi kembali 5 Kuota setiap malam pukul 00:00 WIB.
               </p>
             </div>
           </div>
@@ -755,176 +760,199 @@ export default function PortalHomePage() {
         </div>
       </section>
 
-      {/* Free Quota & Server Support Section */}
+      {/* Pricing Section: Paket & Kuota */}
       <section id="kuota" className="py-20 bg-slate-50/60 dark:bg-slate-950/60 border-b border-slate-200/80 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 px-3.5 py-1 rounded-full shadow-2xs">
-              Akses Harian &amp; Dukungan Server
+              Paket &amp; Kuota
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-3 mb-4 tracking-tight">
-              20 Alokasi Kuota Harian Terpadu
+              Pilih paket yang sesuai kebutuhan Anda.
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
-              Gunakan seluruh 9 layanan dengan 20 alokasi kuota setiap hari. Tanpa sistem langganan terkunci, tanpa potongan biaya tersembunyi.
+              Mulai gratis setiap hari. Naik paket kapan saja bila kebutuhan bertambah — tanpa kontrak jangka panjang.
             </p>
           </div>
 
-          {/* 3 Free Ecosystem Benefit Pillar Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-12">
-            
-            {/* Card 1: Akademik */}
+          {/* 3 Pricing Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-8">
+
+            {/* Gratis */}
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between shadow-2xs">
               <div className="space-y-4">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
-                  <Sparkles className="w-5 h-5" />
-                </div>
                 <div>
-                  <span className="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block mb-1">
-                    Sektor Akademik
-                  </span>
                   <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                    Slide 16:9 &amp; Modul Ajar
+                    Gratis
                   </h3>
                 </div>
                 <div className="text-2xl font-black text-slate-900 dark:text-white">
-                  Rp 0 <span className="text-xs font-normal text-slate-400">/ 20 Kuota Hari</span>
+                  Rp 0 <span className="text-xs font-normal text-slate-400">/ selamanya</span>
                 </div>
                 <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Slide PowerPoint 16:9 &amp; Speaker Notes</span>
+                    <span>5 kuota setiap hari</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Kerangka Makalah DOCX Siap Telaah</span>
+                    <span>Semua 9 layanan</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Modul Ajar Kurikulum Merdeka Lengkap</span>
+                    <span>Ekspor dengan watermark</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>Dukungan lewat halaman bantuan</span>
                   </li>
                 </ul>
               </div>
-              <a
-                href="https://slide.bikinkilat.web.id"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/auth"
                 className="mt-6 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold text-center block transition"
               >
-                Mulai Susun Presentasi &rarr;
-              </a>
+                Mulai Gratis
+              </Link>
             </div>
 
-            {/* Card 2: Karier */}
+            {/* Kilat Pass */}
             <div className="p-6 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/30 border-2 border-indigo-500/40 dark:border-indigo-500/30 flex flex-col justify-between relative shadow-xs">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-bold shadow-sm whitespace-nowrap">
+                Paling populer
+              </span>
               <div className="space-y-4">
-                <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
-                  <Coins className="w-5 h-5" />
-                </div>
                 <div>
-                  <span className="text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-1">
-                    Sektor Karier &amp; Kerja
-                  </span>
                   <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                    Resume ATS &amp; Cover Letter
+                    Kilat Pass
                   </h3>
                 </div>
                 <div className="text-2xl font-black text-slate-900 dark:text-white">
-                  Rp 0 <span className="text-xs font-normal text-slate-400">/ 20 Kuota Hari</span>
+                  Rp 19.000 <span className="text-xs font-normal text-slate-400">/ bulan</span>
                 </div>
                 <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-indigo-500 shrink-0" />
-                    <span>Format Single-Column Standar ATS HRD</span>
+                    <span>600 kuota setiap bulan</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-indigo-500 shrink-0" />
-                    <span>Surat Lamaran Bilingual (ID &amp; EN)</span>
+                    <span>Semua 9 layanan</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-indigo-500 shrink-0" />
-                    <span>Ekspor PDF &amp; DOCX Bebas Modifikasi</span>
+                    <span>Ekspor tanpa watermark</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-indigo-500 shrink-0" />
+                    <span>Prioritas antrean</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-indigo-500 shrink-0" />
+                    <span>Riwayat dokumen lebih lama</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-indigo-500 shrink-0" />
+                    <span>Dukungan email prioritas</span>
                   </li>
                 </ul>
               </div>
-              <a
-                href="https://cv.bikinkilat.web.id"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center block transition shadow-xs"
-              >
-                Mulai Buat CV ATS &rarr;
-              </a>
+              <div>
+                <Link
+                  href="/kasir?plan=pass"
+                  className="mt-6 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center block transition shadow-xs"
+                >
+                  Langganan Pass
+                </Link>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center mt-2">
+                  Coba 7 hari gratis, tanpa kartu
+                </p>
+              </div>
             </div>
 
-            {/* Card 3: Bisnis & Legal */}
+            {/* Kilat Pro */}
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between shadow-2xs">
               <div className="space-y-4">
-                <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
                 <div>
-                  <span className="text-[11px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 block mb-1">
-                    Sektor Bisnis &amp; Hukum
-                  </span>
                   <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                    RAB, Kontrak &amp; Proposal
+                    Kilat Pro
                   </h3>
                 </div>
                 <div className="text-2xl font-black text-slate-900 dark:text-white">
-                  Rp 0 <span className="text-xs font-normal text-slate-400">/ 20 Kuota Hari</span>
+                  Rp 49.000 <span className="text-xs font-normal text-slate-400">/ bulan</span>
                 </div>
                 <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-amber-500 shrink-0" />
-                    <span>Kalkulator RAB Format Excel Otomatis</span>
+                    <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>Kuota tanpa batas fair-use 2.000 kuota/bulan</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-amber-500 shrink-0" />
-                    <span>Draf Perjanjian &amp; Somasi KUHPerdata</span>
+                    <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>Semua fitur Pass</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-amber-500 shrink-0" />
-                    <span>Proposal Usaha &amp; Pengajuan KUR UMKM</span>
+                    <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>Prioritas tertinggi</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>Akses API</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>Dukungan prioritas</span>
                   </li>
                 </ul>
               </div>
-              <a
-                href="https://rab.bikinkilat.web.id"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold text-center block transition"
-              >
-                Mulai Hitung RAB &rarr;
-              </a>
+              <div>
+                <Link
+                  href="/kasir?plan=pro"
+                  className="mt-6 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold text-center block transition"
+                >
+                  Langganan Pro
+                </Link>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center mt-2">
+                  Coba 7 hari gratis, tanpa kartu
+                </p>
+              </div>
             </div>
 
           </div>
 
-          {/* Reset Banner */}
+          <p className="text-xs text-slate-500 dark:text-slate-400 text-center max-w-3xl mx-auto mb-12 leading-relaxed">
+            Harga sudah termasuk pajak yang berlaku. Pembayaran lewat QRIS; kartu dan GoPay menyusul. Langganan dapat dibatalkan kapan saja dari dashboard — paket tetap aktif sampai akhir periode. Kuota paket tidak diakumulasi ke bulan berikutnya.
+          </p>
+
+          {/* Trial Banner */}
           <div className="max-w-5xl mx-auto p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-900/60 shadow-md flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-1.5 text-center md:text-left">
               <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-emerald-400/15 text-emerald-300 text-xs font-semibold border border-emerald-400/20">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Reset Otomatis 00:00 WIB</span>
+                <span>Uji Coba 7 Hari Gratis</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                20 Kuota Harian Layanan Publik
+                Coba Kilat Pass 7 Hari Gratis
               </h3>
               <p className="text-xs sm:text-sm text-indigo-200 max-w-xl leading-relaxed">
-                Nikmati akses seluruh 9 sarana otomasi dokumen secara terbuka tanpa pungutan biaya. Kuota diperbarui otomatis setiap pergantian hari pukul 00:00 WIB.
+                Rasakan 600 kuota per bulan, tanpa watermark, dan prioritas antrean — gratis selama 7 hari, tanpa kartu. Setelah itu kembali ke Gratis bila tidak berlangganan.
               </p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
               <Link
-                href="/kapasitas"
+                href="/kasir?plan=pass"
                 className="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-100 active:scale-95 text-slate-950 font-black text-xs sm:text-sm shadow-md transition flex items-center gap-2 min-h-[44px]"
               >
                 <Sparkles className="w-4 h-4 text-indigo-600" />
-                <span>Panduan Kapasitas &amp; Kuota</span>
+                <span>Mulai Uji Coba Gratis</span>
                 <ArrowRight className="w-4 h-4 text-slate-950" />
+              </Link>
+              <Link
+                href="/kapasitas"
+                className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-white font-bold text-xs sm:text-sm border border-white/20 shadow-md transition flex items-center gap-2 min-h-[44px]"
+              >
+                <span>Panduan Kapasitas &amp; Kuota</span>
               </Link>
             </div>
           </div>
@@ -932,7 +960,7 @@ export default function PortalHomePage() {
         </div>
       </section>
 
-      {/* FAQ Section: 8 Comprehensive, Deep Expert Answers */}
+      {/* FAQ Section: 10 Comprehensive, Deep Expert Answers */}
       <section id="faq" className="py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="text-center mb-12">
           <div className="flex items-center justify-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold text-xs uppercase tracking-wider mb-2">
@@ -943,7 +971,7 @@ export default function PortalHomePage() {
             Pertanyaan Umum Seputar Ekosistem BikinKilat
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-lg mx-auto">
-            Semua yang perlu Anda ketahui tentang alokasi kuota harian, format dokumen, kepatuhan hukum, dan keamanan data.
+            Semua yang perlu Anda ketahui tentang paket, kuota, pembayaran, dan keamanan data.
           </p>
         </div>
 

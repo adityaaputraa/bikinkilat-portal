@@ -4,7 +4,7 @@ export async function POST() {
   return NextResponse.json(
     {
       status: 'error',
-      message: 'Transaksi dan pembayaran dinonaktifkan. Seluruh layanan BikinKilat kini 100% bebas biaya layanan (Rp 0) dengan alokasi 20 kuota dokumen gratis harian.',
+      message: 'Pembayaran model lama tidak lagi tersedia. Silakan gunakan halaman Kasir.',
     },
     { status: 410 }
   );
